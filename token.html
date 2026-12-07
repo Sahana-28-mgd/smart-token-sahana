@@ -1,0 +1,2588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base target="_top" />
+  <title>Belagavi SmartToken — Citywide Queue, Auto Pass &amp; AI Guide Website</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Kannada', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #faf6f0;
+      color: #18181b;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 8% 0%, rgba(180, 83, 9, 0.09) 0, transparent 42%),
+        radial-gradient(circle at 92% 10%, rgba(13, 148, 136, 0.09) 0, transparent 42%);
+    }
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 2px;
+      width: 72px;
+      height: 72px;
+      padding: 4px;
+      background: #ffffff;
+      border: 1px solid #d6d3d1;
+      border-radius: 10px;
+    }
+    .qr-cell-dark {
+      background-color: #18181b;
+      border-radius: 1px;
+    }
+    .qr-cell-light {
+      background-color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-amber-200 selection:text-amber-950 pb-24">
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-[#faf6f0]/95 backdrop-blur border-b border-stone-200/90">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-600 via-orange-600 to-teal-700 text-white flex items-center justify-center font-extrabold text-xl shadow-sm" aria-hidden="true">
+          🏛️
+        </div>
+        <div>
+          <div id="brandTitle" class="font-extrabold text-base sm:text-lg tracking-tight text-zinc-900 leading-tight">
+            Belagavi SmartToken
+          </div>
+          <div id="brandSubtitle" class="text-[11px] font-semibold text-amber-900">
+            All Belagavi • Hospitals, Govt Offices &amp; Auto Stops
+          </div>
+        </div>
+      </a>
+
+      <!-- Language Switcher (EN, ಕನ್ನಡ, मराठी, हिन्दी) + AI Helper + Share Link -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div id="langGroup" role="group" aria-label="Language selector" class="inline-flex rounded-xl bg-stone-200/90 p-1">
+          <button type="button" data-lang="en" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition">EN</button>
+          <button type="button" data-lang="kn" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition">ಕನ್ನಡ</button>
+          <button type="button" data-lang="mr" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition">मराठी</button>
+          <button type="button" data-lang="hi" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition">हिन्दी</button>
+        </div>
+
+        <button
+          id="openAiAssistantBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-700 text-white hover:bg-indigo-800 transition shadow-sm"
+        >
+          <span aria-hidden="true">🎙️</span>
+          <span id="aiHeaderBtnLabel">Ask AI Guide</span>
+        </button>
+
+        <button
+          id="openShareBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-white hover:bg-zinc-800 transition shadow-sm"
+        >
+          <span aria-hidden="true">🔗</span>
+          <span id="shareBtnLabel">Share Website</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Clean Single-Screen Website Mode Tabs (Easy Step-by-Step Format) -->
+    <div class="bg-white/95 border-t border-stone-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 grid grid-cols-3 gap-2">
+        <button
+          id="navTabPlaces"
+          type="button"
+          class="app-tab-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-amber-600 text-white shadow-xs"
+        >
+          <span aria-hidden="true">🏥</span>
+          <span id="tabPlacesText">Hospitals &amp; Offices</span>
+        </button>
+        <button
+          id="navTabAuto"
+          type="button"
+          class="app-tab-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-stone-100 text-zinc-800 hover:bg-stone-200"
+        >
+          <span aria-hidden="true">🛺</span>
+          <span id="tabAutoText">Auto Stops</span>
+        </button>
+        <button
+          id="navTabPasses"
+          type="button"
+          class="app-tab-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-stone-100 text-zinc-800 hover:bg-stone-200"
+        >
+          <span aria-hidden="true">🎫</span>
+          <span id="tabPassesText">My Passes</span>
+          <span id="headerPassCount" class="px-2 py-0.5 text-[11px] rounded-full bg-amber-600 text-white">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+    <!-- Compact Belagavi Heritage Banner & Zone Selector -->
+    <section class="rounded-3xl bg-white border border-stone-200 overflow-hidden shadow-xs">
+      <div class="bg-gradient-to-r from-amber-900 via-orange-800 to-teal-900 text-white px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide">
+          <span aria-hidden="true">🏰</span>
+          <span id="belagaviThemeTag">Kunda Nagari • Suvarna Vidhana Soudha • Kittur Rani Channamma's Belagavi</span>
+        </div>
+        <div id="citizenWelcomeTag" class="text-[11px] font-semibold text-amber-100">
+          For Senior Citizens • Families • Workers • Commuters • Students
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4">
+        <!-- Belagavi Landmark Visual Showcase Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="relative rounded-2xl overflow-hidden border border-stone-200 h-20 bg-stone-100">
+            <img
+              src="https://placehold.co/480x180/92400e/fef3c7?text=Suvarna+Vidhana+Soudha"
+              alt="Suvarna Vidhana Soudha Belagavi"
+              onerror="this.onerror=null;this.src='https://placehold.co/480x180/78350f/fef3c7?text=Belagavi';"
+              class="w-full h-full object-cover"
+            />
+            <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2.5 py-1 text-[11px] font-extrabold text-white">
+              🏛️ Vidhana Soudha
+            </span>
+          </div>
+          <div class="relative rounded-2xl overflow-hidden border border-stone-200 h-20 bg-stone-100">
+            <img
+              src="https://placehold.co/480x180/9f1239/ffe4e6?text=Kittur+Rani+Channamma+Circle"
+              alt="Kittur Rani Channamma Circle Belagavi"
+              onerror="this.onerror=null;this.src='https://placehold.co/480x180/78350f/fef3c7?text=Belagavi';"
+              class="w-full h-full object-cover"
+            />
+            <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2.5 py-1 text-[11px] font-extrabold text-white">
+              ⚔️ Channamma Circle
+            </span>
+          </div>
+          <div class="relative rounded-2xl overflow-hidden border border-stone-200 h-20 bg-stone-100">
+            <img
+              src="https://placehold.co/480x180/0f766e/ccfbf1?text=Belagavi+Fort+%26+Heritage"
+              alt="Belagavi Fort Heritage"
+              onerror="this.onerror=null;this.src='https://placehold.co/480x180/78350f/fef3c7?text=Belagavi';"
+              class="w-full h-full object-cover"
+            />
+            <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2.5 py-1 text-[11px] font-extrabold text-white">
+              🏰 Belagavi Fort
+            </span>
+          </div>
+          <div class="relative rounded-2xl overflow-hidden border border-stone-200 h-20 bg-stone-100">
+            <img
+              src="https://placehold.co/480x180/1d4ed8/dbeafe?text=Kunda+Nagari+Civic+Hub"
+              alt="Belagavi Civic Hub"
+              onerror="this.onerror=null;this.src='https://placehold.co/480x180/78350f/fef3c7?text=Belagavi';"
+              class="w-full h-full object-cover"
+            />
+            <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2.5 py-1 text-[11px] font-extrabold text-white">
+              🍬 Kunda Nagari
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h1 id="heroTitle" class="text-lg sm:text-2xl font-extrabold tracking-tight text-zinc-900">
+              One city pass for every hospital, govt office &amp; auto stop in Belagavi.
+            </h1>
+            <p id="heroDesc" class="text-xs sm:text-sm text-zinc-600">
+              Choose a tab above, tap a visual box, enter Name &amp; Mobile Number, or speak to AI Sahayak.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            id="bannerStartVoiceBtn"
+            class="px-4 py-2.5 rounded-2xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold transition shadow-xs shrink-0 inline-flex items-center gap-2 self-start md:self-center"
+          >
+            <span aria-hidden="true">🎤</span>
+            <span id="bannerVoiceBtnLabel">Speak or Ask AI</span>
+          </button>
+        </div>
+
+        <!-- Belagavi Zone Filter Boxes -->
+        <div class="pt-3 border-t border-stone-200">
+          <div id="zoneFilterLabel" class="text-[11px] font-extrabold uppercase tracking-wider text-stone-500 mb-2">
+            Belagavi Area / Zone Boxes
+          </div>
+          <div id="zoneFilterBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: ALL HOSPITALS (GOVT & PRIVATE) & GOVT OFFICES / UTILITIES -->
+    <section id="placesSection" class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 id="placesSectionTitle" class="text-lg sm:text-xl font-extrabold text-zinc-900">
+            Step 1: Tap a Hospital or Govt Office Box
+          </h2>
+          <p id="placesSectionSub" class="text-xs sm:text-sm text-zinc-600">
+            Includes government hospitals, private hospitals, civic offices, and utility counters across Belagavi.
+          </p>
+        </div>
+
+        <!-- Category Filter Boxes -->
+        <div id="categoryFilterBar" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Visual Box Grid for Hospitals & Govt Offices -->
+      <div id="placeBoxGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Selected Place Detail & Token Box -->
+      <div id="placeTokenCard" class="rounded-3xl bg-white border-2 border-amber-300 p-5 sm:p-6 shadow-sm">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-3">
+            <div class="rounded-2xl overflow-hidden border border-stone-200 bg-stone-100 h-44">
+              <img
+                id="selectedPlacePhoto"
+                src="https://placehold.co/640x240/9f1239/ffe4e6?text=BIMS+Govt+Hospital+Belagavi"
+                alt="Selected Belagavi building"
+                onerror="this.onerror=null;this.src='https://placehold.co/640x240/78350f/fef3c7?text=Belagavi+Place';"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div>
+              <span id="selectedPlaceBadge" class="inline-block px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-amber-100 text-amber-900">
+                HOSPITAL
+              </span>
+              <h3 id="selectedPlaceName" class="text-lg sm:text-xl font-extrabold text-zinc-900 mt-1">
+                BIMS Govt Hospital &amp; OPD
+              </h3>
+              <p id="selectedPlaceSub" class="text-xs sm:text-sm text-zinc-600">
+                Civil Hospital Rd • General &amp; Specialist OPD
+              </p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div class="grid grid-cols-3 gap-3">
+              <div class="rounded-2xl bg-stone-100 p-3.5 text-center border border-stone-200">
+                <div id="lblCurrentToken" class="text-[11px] font-bold text-stone-500">Now Serving</div>
+                <div id="statCurrentToken" class="text-2xl sm:text-3xl font-extrabold text-zinc-900 mt-0.5 tabular-nums">#42</div>
+              </div>
+              <div class="rounded-2xl bg-amber-50 p-3.5 text-center border border-amber-200">
+                <div id="lblPeopleAhead" class="text-[11px] font-bold text-amber-800">People Ahead</div>
+                <div id="statPeopleAhead" class="text-2xl sm:text-3xl font-extrabold text-amber-900 mt-0.5 tabular-nums">14</div>
+              </div>
+              <div class="rounded-2xl bg-emerald-50 p-3.5 text-center border border-emerald-200">
+                <div id="lblEstWait" class="text-[11px] font-bold text-emerald-800">Wait Time</div>
+                <div id="statEstWait" class="text-2xl sm:text-3xl font-extrabold text-emerald-900 mt-0.5 tabular-nums">70m</div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input
+                id="visitorNameInput"
+                type="text"
+                maxlength="40"
+                placeholder="Your Name"
+                aria-label="Your Name"
+                class="sm:w-44 px-4 py-3 rounded-2xl border border-stone-300 bg-stone-50 text-sm font-medium text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+              <input
+                id="visitorMobileInput"
+                type="tel"
+                maxlength="15"
+                placeholder="Mobile Number"
+                aria-label="Mobile Number"
+                class="sm:w-44 px-4 py-3 rounded-2xl border border-stone-300 bg-stone-50 text-sm font-medium text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+              <button
+                id="bookPlaceTokenBtn"
+                type="button"
+                class="flex-1 px-5 py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-sm transition"
+              >
+                <span id="bookPlaceBtnText">🎫 Get Queue Token Now</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CITYWIDE AUTO STOPS & ALL BELAGAVI DESTINATIONS -->
+    <section id="autoSection" class="hidden space-y-4">
+      <div>
+        <h2 id="autoSectionTitle" class="text-lg sm:text-xl font-extrabold text-zinc-900">
+          Step 1: Pick Auto Stop &amp; Destination in Belagavi
+        </h2>
+        <p id="autoSectionSub" class="text-xs sm:text-sm text-zinc-600">
+          Tap your nearest auto stop box, choose Shared Seat or Full Auto, tap where you want to go, and enter Name &amp; Mobile Number.
+        </p>
+      </div>
+
+      <!-- Specific Auto Stop Boxes -->
+      <div id="autoStopBoxGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+      <!-- Ride Mode & Drop Destination Box -->
+      <div class="rounded-3xl bg-white border-2 border-teal-300 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-3">
+            <div class="rounded-2xl overflow-hidden border border-stone-200 bg-stone-100 h-40">
+              <img
+                id="selectedStopPhoto"
+                src="https://placehold.co/640x240/0f766e/ccfbf1?text=CBT+Central+Bus+Stand+Auto+Stop"
+                alt="Selected Belagavi auto stop"
+                onerror="this.onerror=null;this.src='https://placehold.co/640x240/0f766e/ccfbf1?text=Auto+Stop';"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div>
+              <div id="selectedStopTitle" class="text-lg font-extrabold text-zinc-900">CBT Central Bus Stand Stop</div>
+              <div id="selectedStopSub" class="text-xs text-zinc-600">Stop #1 • Main City Bus Stand Gate</div>
+            </div>
+
+            <!-- Shared vs Direct Boxes -->
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                id="modeSharedBtn"
+                type="button"
+                class="p-3 rounded-2xl border-2 text-left transition"
+              >
+                <div class="text-lg" aria-hidden="true">👥</div>
+                <div id="modeSharedLabel" class="text-xs font-extrabold text-zinc-900">Shared Seat</div>
+                <div id="modeSharedHint" class="text-[11px] text-zinc-600">Low fare • Share ride</div>
+              </button>
+              <button
+                id="modeDirectBtn"
+                type="button"
+                class="p-3 rounded-2xl border-2 text-left transition"
+              >
+                <div class="text-lg" aria-hidden="true">🛺</div>
+                <div id="modeDirectLabel" class="text-xs font-extrabold text-zinc-900">Full Auto</div>
+                <div id="modeDirectHint" class="text-[11px] text-zinc-600">Direct • Family/Senior</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div>
+              <div id="destBoxesLabel" class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-2">
+                Where in Belagavi Do You Want to Go? (Tap Any Place Box)
+              </div>
+              <div id="destinationBoxGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+            </div>
+
+            <!-- Fare & Wait Summary + Book Auto Pass -->
+            <div class="rounded-2xl bg-teal-50 border border-teal-200 p-4 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input
+                  id="autoRiderNameInput"
+                  type="text"
+                  maxlength="40"
+                  placeholder="Your Name"
+                  aria-label="Your Name"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-teal-200 bg-white text-sm font-medium text-zinc-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+                <input
+                  id="autoRiderMobileInput"
+                  type="tel"
+                  maxlength="15"
+                  placeholder="Mobile Number"
+                  aria-label="Mobile Number"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-teal-200 bg-white text-sm font-medium text-zinc-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div id="autoEstimateLabel" class="text-xs font-bold text-teal-900 uppercase tracking-wide">
+                    Estimated Fare &amp; Arrival
+                  </div>
+                  <div class="flex items-baseline gap-3 flex-wrap">
+                    <span id="autoFareDisplay" class="text-2xl sm:text-3xl font-extrabold text-teal-950 tabular-nums">₹15</span>
+                    <span id="autoWaitDisplay" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-white text-teal-900 border border-teal-200 tabular-nums">
+                      ~3 mins
+                    </span>
+                  </div>
+                  <p id="autoRouteSummary" class="text-xs text-teal-800">
+                    CBT Central Bus Stand Stop → BIMS Govt Hospital
+                  </p>
+                </div>
+
+                <button
+                  id="bookAutoPassBtn"
+                  type="button"
+                  class="px-5 py-3.5 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white font-extrabold text-sm shadow-sm transition shrink-0"
+                >
+                  <span id="bookAutoBtnText">🛺 Get Auto Stop Pass</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ACTIVE PASSES & QUEUE SIMULATOR -->
+    <section id="myTokensSection" class="hidden grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="myPassesTitle" class="text-xl font-extrabold text-zinc-900">My Active Passes</h2>
+          <button
+            id="clearPassesBtn"
+            type="button"
+            class="text-xs font-bold text-rose-700 hover:text-rose-800 underline"
+          >
+            <span id="clearPassesLabel">Clear All</span>
+          </button>
+        </div>
+        <div id="myTokensList" class="space-y-3"></div>
+      </div>
+
+      <!-- Queue Simulator Controls -->
+      <div class="lg:col-span-5 rounded-3xl bg-white border border-stone-200 p-5 shadow-sm space-y-4 h-fit">
+        <div>
+          <h3 id="simTitle" class="text-lg font-extrabold text-zinc-900">Live Counter &amp; Stop Simulator</h3>
+          <p id="simDesc" class="text-xs text-zinc-600 mt-0.5">
+            Test how queues and auto stop wait times move in real time across Belagavi.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            id="simAdvanceQueueBtn"
+            type="button"
+            class="p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left transition"
+          >
+            <div class="text-base" aria-hidden="true">⏭️</div>
+            <div id="simAdvanceLabel" class="text-xs font-extrabold text-amber-950 mt-1">Advance All Queues</div>
+            <div id="simAdvanceSub" class="text-[11px] text-amber-800">+1 token served</div>
+          </button>
+
+          <button
+            id="simRushHourBtn"
+            type="button"
+            class="p-3 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left transition"
+          >
+            <div class="text-base" aria-hidden="true">📈</div>
+            <div id="simRushLabel" class="text-xs font-extrabold text-rose-950 mt-1">Morning Rush</div>
+            <div id="simRushSub" class="text-[11px] text-rose-800">+4 people in line</div>
+          </button>
+
+          <button
+            id="simAutoArriveBtn"
+            type="button"
+            class="p-3 rounded-2xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-left transition"
+          >
+            <div class="text-base" aria-hidden="true">🛺</div>
+            <div id="simAutoLabel" class="text-xs font-extrabold text-teal-950 mt-1">Autos Arriving</div>
+            <div id="simAutoSub" class="text-[11px] text-teal-800">Faster stop pickup</div>
+          </button>
+
+          <button
+            id="simResetBtn"
+            type="button"
+            class="p-3 rounded-2xl bg-stone-100 hover:bg-stone-200 border border-stone-300 text-left transition"
+          >
+            <div class="text-base" aria-hidden="true">🔄</div>
+            <div id="simResetLabel" class="text-xs font-extrabold text-zinc-900 mt-1">Reset Demo</div>
+            <div id="simResetSub" class="text-[11px] text-zinc-600">Restore default counts</div>
+          </button>
+        </div>
+
+        <p id="simFootnote" class="text-[11px] text-stone-500 leading-relaxed">
+          Prototype simulation for MakeForBelagavi demonstration using representative Belagavi queue and fare estimates.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Share Modal -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/60 p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-stone-200 p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="shareModalTitle" class="text-lg font-extrabold text-zinc-900">Share Belagavi SmartToken</h3>
+        <button id="closeShareBtn" type="button" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 font-bold text-zinc-700">✕</button>
+      </div>
+      <p id="shareModalDesc" class="text-xs text-zinc-600 leading-relaxed">
+        Publish <code>index.html</code> on GitHub Pages or Netlify so anyone on mobile or desktop can open it. Customize your link handle below:
+      </p>
+      <div>
+        <label for="slugInput" id="slugLabel" class="block text-xs font-bold text-zinc-700 mb-1">Link Name / Repo Handle</label>
+        <input
+          id="slugInput"
+          type="text"
+          value="belagavi-smarttoken-sahanamagadum"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+        />
+      </div>
+      <div>
+        <label for="generatedShareUrl" id="shareUrlLabel" class="block text-xs font-bold text-zinc-700 mb-1">Generated Public Link</label>
+        <div class="flex gap-2">
+          <input
+            id="generatedShareUrl"
+            type="text"
+            readonly
+            class="flex-1 px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs font-mono text-zinc-800"
+          />
+          <button
+            id="copyShareBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition"
+          >
+            <span id="copyBtnText">Copy</span>
+          </button>
+        </div>
+        <p id="copyFeedback" class="text-xs font-semibold text-emerald-700 mt-1.5 min-h-[1rem]"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instant No-Scroll Name & Mobile Number Popup when Tapping Any Box -->
+  <div id="quickBookModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/65 p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white border-2 border-amber-400 shadow-2xl overflow-hidden">
+      <div class="relative h-32 w-full bg-stone-100">
+        <img
+          id="quickBookPhoto"
+          src="https://placehold.co/640x240/9f1239/ffe4e6?text=Belagavi+SmartToken"
+          alt="Selected Belagavi location"
+          onerror="this.onerror=null;this.src='https://placehold.co/640x240/78350f/fef3c7?text=Belagavi';"
+          class="w-full h-full object-cover"
+        />
+        <button
+          id="closeQuickBookBtn"
+          type="button"
+          aria-label="Close"
+          class="absolute top-3 right-3 w-9 h-9 rounded-full bg-zinc-950/75 hover:bg-zinc-950 text-white font-bold flex items-center justify-center"
+        >
+          ✕
+        </button>
+        <span
+          id="quickBookBadge"
+          class="absolute bottom-2.5 left-3 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white/95 text-zinc-900 shadow-xs"
+        >
+          TOKEN
+        </span>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <h3 id="quickBookTitle" class="text-lg font-extrabold text-zinc-900 leading-snug"></h3>
+          <p id="quickBookSub" class="text-xs text-zinc-600 mt-0.5"></p>
+        </div>
+
+        <div id="quickBookStats" class="rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs font-extrabold text-amber-950"></div>
+
+        <div class="space-y-2.5">
+          <input
+            id="modalNameInput"
+            type="text"
+            maxlength="40"
+            placeholder="Your Name"
+            aria-label="Your Name"
+            class="w-full px-4 py-3 rounded-2xl border border-stone-300 bg-stone-50 text-sm font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+          <input
+            id="modalMobileInput"
+            type="tel"
+            maxlength="15"
+            placeholder="Mobile Number"
+            aria-label="Mobile Number"
+            class="w-full px-4 py-3 rounded-2xl border border-stone-300 bg-stone-50 text-sm font-semibold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+        </div>
+
+        <button
+          id="confirmQuickBookBtn"
+          type="button"
+          class="w-full py-3.5 px-5 rounded-2xl bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-sm transition"
+        >
+          🎫 Get Queue Token Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating AI Voice & Text Assistant Button -->
+  <button
+    id="floatingAiBtn"
+    type="button"
+    aria-label="Open Belagavi AI Voice and Text Assistant"
+    class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold text-xs sm:text-sm shadow-lg border-2 border-white transition"
+  >
+    <span class="text-base" aria-hidden="true">🎙️</span>
+    <span id="floatingAiLabel">AI Sahayak</span>
+  </button>
+
+  <!-- Belagavi AI Voice & Text Assistant Drawer/Modal -->
+  <div id="aiAssistantModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-zinc-950/60 p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white border border-stone-200 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-teal-800 text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl" aria-hidden="true">🤖</span>
+          <div>
+            <h3 id="aiModalTitle" class="text-base font-extrabold">Belagavi AI Sahayak (Voice &amp; Text)</h3>
+            <p id="aiModalSub" class="text-[11px] text-indigo-100">Ask in Kannada, Marathi, Hindi, or English</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="aiSpeakToggleBtn"
+            type="button"
+            title="Toggle Voice Reply"
+            class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition"
+          >
+            🔊 <span id="aiVoiceReplyLabel">Voice On</span>
+          </button>
+          <button id="closeAiModalBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold text-white">✕</button>
+        </div>
+      </div>
+
+      <!-- Quick Example Questions -->
+      <div class="px-4 py-2.5 bg-indigo-50/70 border-b border-indigo-100 flex flex-wrap gap-1.5" id="aiQuickPrompts"></div>
+
+      <!-- Chat History -->
+      <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#faf7f2] min-h-[220px]"></div>
+
+      <!-- Voice Status Indicator -->
+      <div id="voiceListeningBar" class="hidden px-4 py-2 bg-rose-50 border-t border-rose-200 text-xs font-bold text-rose-800 flex items-center justify-between">
+        <span class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping"></span>
+          <span id="voiceListeningText">Listening... Speak now in Kannada, Marathi, Hindi, or English</span>
+        </span>
+        <button type="button" id="stopVoiceBtn" class="px-2.5 py-1 rounded-lg bg-rose-700 text-white text-[11px] font-bold">Stop</button>
+      </div>
+
+      <!-- Input Bar with Mic + Send -->
+      <div class="p-3 bg-white border-t border-stone-200 flex items-center gap-2">
+        <button
+          id="aiMicBtn"
+          type="button"
+          title="Speak your question"
+          class="w-11 h-11 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-lg shadow-sm shrink-0 transition"
+        >
+          🎤
+        </button>
+        <input
+          id="aiTextInput"
+          type="text"
+          placeholder="Ask: Which hospital for fever? / Driving licence office? / Auto to Railway Station..."
+          class="flex-1 px-3.5 py-2.5 rounded-2xl border border-stone-300 bg-stone-50 text-xs sm:text-sm font-medium text-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+        <button
+          id="aiSendBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-2xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-extrabold shadow-sm shrink-0 transition"
+        >
+          <span id="aiSendLabel">Ask</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner (replaces alert()) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-zinc-900 text-white px-4 py-3 text-xs sm:text-sm font-semibold shadow-lg border border-zinc-700"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Localized UI dictionary across English, Kannada, Marathi, and Hindi
+      const I18N = {
+        en: {
+          brandTitle: 'Belagavi SmartToken',
+          brandSubtitle: 'All Belagavi • Hospitals, Govt Offices & Auto Stops',
+          aiHeaderBtnLabel: 'Ask AI Guide',
+          shareBtnLabel: 'Share Website',
+          tabPlacesText: 'Hospitals & Offices',
+          tabAutoText: 'Auto Stops',
+          tabPassesText: 'My Passes',
+          belagaviThemeTag: "Kunda Nagari • Suvarna Vidhana Soudha • Kittur Rani Channamma's Belagavi",
+          citizenWelcomeTag: 'For Senior Citizens • Families • Workers • Commuters • Students',
+          heroTitle: 'One city pass for every hospital, govt office & auto stop in Belagavi.',
+          heroDesc: 'Choose a tab above, tap a visual box, enter Name & Mobile Number, or speak to AI Sahayak.',
+          bannerVoiceBtnLabel: 'Speak or Ask AI',
+          zoneFilterLabel: 'Belagavi Area / Zone Boxes',
+          placesSectionTitle: 'Step 1: Tap a Hospital or Govt Office Box',
+          placesSectionSub: 'Includes government hospitals, private hospitals, civic offices, and utility counters across Belagavi.',
+          lblCurrentToken: 'Now Serving',
+          lblPeopleAhead: 'People Ahead',
+          lblEstWait: 'Wait Time',
+          visitorPlaceholder: 'Your Name',
+          mobilePlaceholder: 'Mobile Number',
+          enterDetailsToast: 'Please enter your Name and Mobile Number.',
+          bookPlaceBtnText: '🎫 Get Queue Token Now',
+          autoSectionTitle: 'Step 1: Pick Auto Stop & Destination in Belagavi',
+          autoSectionSub: 'Tap your nearest auto stop box, choose Shared Seat or Full Auto, tap where you want to go, and enter Name & Mobile Number.',
+          modeSharedLabel: 'Shared Seat',
+          modeSharedHint: 'Low fare • Share ride',
+          modeDirectLabel: 'Full Auto',
+          modeDirectHint: 'Direct • Family/Senior',
+          destBoxesLabel: 'Where in Belagavi Do You Want to Go? (Tap Any Place Box)',
+          autoEstimateLabel: 'Estimated Fare & Arrival',
+          bookAutoBtnText: '🛺 Get Auto Stop Pass',
+          myPassesTitle: 'My Active Passes',
+          clearPassesLabel: 'Clear All',
+          simTitle: 'Live Counter & Stop Simulator',
+          simDesc: 'Test how queues and auto stop wait times move in real time across Belagavi.',
+          simAdvanceLabel: 'Advance All Queues',
+          simAdvanceSub: '+1 token served',
+          simRushLabel: 'Morning Rush',
+          simRushSub: '+4 people in line',
+          simAutoLabel: 'Autos Arriving',
+          simAutoSub: 'Faster stop pickup',
+          simResetLabel: 'Reset Demo',
+          simResetSub: 'Restore default counts',
+          simFootnote: 'Prototype simulation for MakeForBelagavi demonstration using representative Belagavi queue and fare estimates.',
+          shareModalTitle: 'Share Belagavi SmartToken Website',
+          shareModalDesc: 'In Google Sites, add a Full page embed, paste index.html, and click Publish to get your sites.google.com link. Customize your link handle below:',
+          slugLabel: 'Google Site Link Name',
+          shareUrlLabel: 'Published Google Site Link',
+          copyBtnText: 'Copy',
+          copiedMsg: 'Link copied to clipboard!',
+          aheadSuffix: 'ahead',
+          mins: 'mins',
+          noPassesMsg: 'No active passes yet. Tap a hospital, govt office, or auto stop to generate your pass.',
+          queuePassTag: 'QUEUE TOKEN',
+          autoPassTag: 'AUTO STOP PASS',
+          removeBtn: 'Remove',
+          toastQueueCreated: 'Queue token created!',
+          toastAutoCreated: 'Auto stop pass created!',
+          toastQueueAdvanced: 'All queues moved forward by 1 token.',
+          toastRushAdded: 'Morning rush added to queues.',
+          toastAutosArrived: 'More autos arrived at stops!',
+          toastReset: 'Demo counters reset to default.',
+          floatingAiLabel: 'AI Sahayak',
+          aiModalTitle: 'Belagavi AI Sahayak (Voice & Text)',
+          aiModalSub: 'Ask in Kannada, Marathi, Hindi, or English',
+          aiVoiceReplyLabel: 'Voice On',
+          aiVoiceOffLabel: 'Voice Off',
+          aiInputPlaceholder: 'Ask: Which hospital for fever? / Driving licence office? / Auto to Railway Station...',
+          aiSendLabel: 'Ask',
+          voiceListeningText: 'Listening... Speak now in Kannada, Marathi, Hindi, or English',
+          aiWelcomeMsg: 'Namaskara! I am your Belagavi AI Sahayak. Tell me what work you have (for example: hospital checkup, driving licence, land RTC, electricity bill, or auto to Railway Station / Hindalga / Shahapur) and I will choose the right place for you!',
+          aiSelectActionBtn: 'Open & Select This Place'
+        },
+        kn: {
+          brandTitle: 'ಬೆಳಗಾವಿ ಸ್ಮಾರ್ಟ್‌ಟೋಕನ್',
+          brandSubtitle: 'ಸಂಪೂರ್ಣ ಬೆಳಗಾವಿ • ಆಸ್ಪತ್ರೆಗಳು, ಸರ್ಕಾರಿ ಕಚೇರಿಗಳು ಮತ್ತು ಆಟೋ ನಿಲ್ದಾಣಗಳು',
+          aiHeaderBtnLabel: 'AI ಸಹಾಯಕ',
+          shareBtnLabel: 'ವೆಬ್‌ಸೈಟ್ ಹಂಚಿ',
+          tabPlacesText: 'ಆಸ್ಪತ್ರೆ ಮತ್ತು ಕಚೇರಿ',
+          tabAutoText: 'ಆಟೋ ಸ್ಟಾಪ್‌ಗಳು',
+          tabPassesText: 'ನನ್ನ ಪಾಸ್‌ಗಳು',
+          belagaviThemeTag: 'ಕುಂದಾ ನಗರಿ • ಸುವರ್ಣ ವಿಧಾನಸೌಧ • ಕಿತ್ತೂರು ಚೆನ್ನಮ್ಮನ ಬೆಳಗಾವಿ',
+          citizenWelcomeTag: 'ಹಿರಿಯ ನಾಗರಿಕರು • ಕುಟುಂಬಗಳು • ಕಾರ್ಮಿಕರು • ಪ್ರಯಾಣಿಕರು • ವಿದ್ಯಾರ್ಥಿಗಳು',
+          heroTitle: 'ಬೆಳಗಾವಿಯ ಪ್ರತಿಯೊಂದು ಆಸ್ಪತ್ರೆ, ಸರ್ಕಾರಿ ಕಚೇರಿ ಮತ್ತು ಆಟೋ ಸ್ಟಾಪ್‌ಗೆ ಒಂದೇ ಪಾಸ್.',
+          heroDesc: 'ಮೇಲಿನ ಟ್ಯಾಬ್ ಆಯ್ಕೆ ಮಾಡಿ, ಬಾಕ್ಸ್ ಒತ್ತಿ, ಹೆಸರು ಮತ್ತು ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಹಾಕಿ ಟೋಕನ್ ಪಡೆಯಿರಿ.',
+          bannerVoiceBtnLabel: 'ಮಾತನಾಡಿ ಅಥವಾ AI ಕೇಳಿ',
+          zoneFilterLabel: 'ಬೆಳಗಾವಿ ಪ್ರದೇಶದ ಬಾಕ್ಸ್‌ಗಳು',
+          placesSectionTitle: 'ಹಂತ 1: ಆಸ್ಪತ್ರೆ ಅಥವಾ ಸರ್ಕಾರಿ ಕಚೇರಿ ಬಾಕ್ಸ್ ಒತ್ತಿ',
+          placesSectionSub: 'ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ, ಖಾಸಗಿ ಆಸ್ಪತ್ರೆ ಮತ್ತು ಸರ್ಕಾರಿ ಕಚೇರಿಗಳು ಸೇರಿವೆ.',
+          lblCurrentToken: 'ಈಗ ನಡೆಯುತ್ತಿದೆ',
+          lblPeopleAhead: 'ಮುಂದಿರುವ ಜನರು',
+          lblEstWait: 'ಕಾಯುವ ಸಮಯ',
+          visitorPlaceholder: 'ನಿಮ್ಮ ಹೆಸರು',
+          mobilePlaceholder: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ',
+          enterDetailsToast: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.',
+          bookPlaceBtnText: '🎫 ಈಗಲೇ ಟೋಕನ್ ಪಡೆಯಿರಿ',
+          autoSectionTitle: 'ಹಂತ 1: ಆಟೋ ಸ್ಟಾಪ್ ಮತ್ತು ಹೋಗುವ ಸ್ಥಳ ಆಯ್ಕೆ ಮಾಡಿ',
+          autoSectionSub: 'ಹತ್ತಿರದ ಆಟೋ ಸ್ಟಾಪ್ ಬಾಕ್ಸ್ ಒತ್ತಿ, ಶೇರ್ ಅಥವಾ ಫುಲ್ ಆಟೋ ಆರಿಸಿ, ಹೆಸರು ಮತ್ತು ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಹಾಕಿ ಪಾಸ್ ಪಡೆಯಿರಿ.',
+          modeSharedLabel: 'ಶೇರ್ ಸೀಟ್',
+          modeSharedHint: 'ಕಡಿಮೆ ದರ • ಹಂಚಿಕೆ ಪ್ರಯಾಣ',
+          modeDirectLabel: 'ಫುಲ್ ಆಟೋ',
+          modeDirectHint: 'ನೇರ ಪ್ರಯಾಣ • ಕುಟುಂಬ/ಹಿರಿಯರಿಗೆ',
+          destBoxesLabel: 'ಬೆಳಗಾವಿಯಲ್ಲಿ ಎಲ್ಲಿಗೆ ಹೋಗಬೇಕು? (ಬಾಕ್ಸ್ ಒತ್ತಿ)',
+          autoEstimateLabel: 'ಅಂದಾಜು ದರ ಮತ್ತು ಆಗಮನ',
+          bookAutoBtnText: '🛺 ಆಟೋ ಸ್ಟಾಪ್ ಪಾಸ್ ಪಡೆಯಿರಿ',
+          myPassesTitle: 'ನನ್ನ ಸಕ್ರಿಯ ಪಾಸ್‌ಗಳು',
+          clearPassesLabel: 'ಎಲ್ಲಾ ಅಳಿಸಿ',
+          simTitle: 'ಲೈವ್ ಕೌಂಟರ್ ಮತ್ತು ಸ್ಟಾಪ್ ಸಿಮ್ಯುಲೇಟರ್',
+          simDesc: 'ಬೆಳಗಾವಿಯಲ್ಲಿ ಸರತಿ ಮತ್ತು ಆಟೋ ಸ್ಟಾಪ್ ಸಮಯ ಹೇಗೆ ಬದಲಾಗುತ್ತದೆ ಎಂದು ಪರೀಕ್ಷಿಸಿ.',
+          simAdvanceLabel: 'ಎಲ್ಲಾ ಸರತಿ ಮುಂದುವರಿಸಿ',
+          simAdvanceSub: '+1 ಟೋಕನ್ ಮುಗಿದಿದೆ',
+          simRushLabel: 'ಬೆಳಗಿನ ಜನಸಂದಣಿ',
+          simRushSub: '+4 ಜನರು ಸಾಲಿನಲ್ಲಿ',
+          simAutoLabel: 'ಆಟೋಗಳು ಬರುತ್ತಿವೆ',
+          simAutoSub: 'ವೇಗದ ಪಿಕಪ್',
+          simResetLabel: 'ಮರುಹೊಂದಿಸಿ',
+          simResetSub: 'ಮೊದಲಿನ ಸ್ಥಿತಿಗೆ ತನ್ನಿ',
+          simFootnote: 'ಮೇಕ್‌ಫಾರ್‌ಬೆಳಗಾವಿ ಪ್ರದರ್ಶನಕ್ಕಾಗಿ ಬೆಳಗಾವಿಯ ಅಂದಾಜು ಸರತಿ ಮತ್ತು ದರಗಳ ಮಾದರಿ.',
+          shareModalTitle: 'ಬೆಳಗಾವಿ ಸ್ಮಾರ್ಟ್‌ಟೋಕನ್ ವೆಬ್‌ಸೈಟ್ ಹಂಚಿಕೊಳ್ಳಿ',
+          shareModalDesc: 'Google Sites ನಲ್ಲಿ Full page embed ಸೇರಿಸಿ index.html ಅಂಟಿಸಿ Publish ಒತ್ತಿ ನಿಮ್ಮ sites.google.com ಲಿಂಕ್ ಪಡೆಯಿರಿ:',
+          slugLabel: 'Google Site ಲಿಂಕ್ ಹೆಸರು',
+          shareUrlLabel: 'ಪ್ರಕಟಿತ Google Site ಲಿಂಕ್',
+          copyBtnText: 'ಕಾಪಿ',
+          copiedMsg: 'ಲಿಂಕ್ ಕಾಪಿ ಮಾಡಲಾಗಿದೆ!',
+          aheadSuffix: 'ಮುಂದಿದ್ದಾರೆ',
+          mins: 'ನಿಮಿಷ',
+          noPassesMsg: 'ಇನ್ನೂ ಯಾವುದೇ ಪಾಸ್ ಇಲ್ಲ. ಪಾಸ್ ಪಡೆಯಲು ಆಸ್ಪತ್ರೆ, ಕಚೇರಿ ಅಥವಾ ಆಟೋ ಸ್ಟಾಪ್ ಒತ್ತಿ.',
+          queuePassTag: 'ಸರತಿ ಟೋಕನ್',
+          autoPassTag: 'ಆಟೋ ಸ್ಟಾಪ್ ಪಾಸ್',
+          removeBtn: 'ತೆಗೆಯಿರಿ',
+          toastQueueCreated: 'ಸರತಿ ಟೋಕನ್ ಸಿದ್ಧವಾಗಿದೆ!',
+          toastAutoCreated: 'ಆಟೋ ಸ್ಟಾಪ್ ಪಾಸ್ ಸಿದ್ಧವಾಗಿದೆ!',
+          toastQueueAdvanced: 'ಎಲ್ಲಾ ಸರತಿಗಳು 1 ಟೋಕನ್ ಮುಂದೆ ಸಾಗಿವೆ.',
+          toastRushAdded: 'ಬೆಳಗಿನ ಜನಸಂದಣಿ ಸೇರಿಸಲಾಗಿದೆ.',
+          toastAutosArrived: 'ಸ್ಟಾಪ್‌ಗೆ ಹೆಚ್ಚಿನ ಆಟೋಗಳು ಬಂದಿವೆ!',
+          toastReset: 'ಡೆಮೊ ಮರುಹೊಂದಿಸಲಾಗಿದೆ.',
+          floatingAiLabel: 'AI ಸಹಾಯಕ',
+          aiModalTitle: 'ಬೆಳಗಾವಿ AI ಸಹಾಯಕ (ಧ್ವನಿ ಮತ್ತು ಪಠ್ಯ)',
+          aiModalSub: 'ಕನ್ನಡ, ಮರಾಠಿ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಕೇಳಿ',
+          aiVoiceReplyLabel: 'ಧ್ವನಿ ಆನ್',
+          aiVoiceOffLabel: 'ಧ್ವನಿ ಆಫ್',
+          aiInputPlaceholder: 'ಕೇಳಿ: ಜ್ವರಕ್ಕೆ ಯಾವ ಆಸ್ಪತ್ರೆ? / ಲೈಸೆನ್ಸ್ ಕಚೇರಿ ಎಲ್ಲಿದೆ? / ರೈಲ್ವೆ ಸ್ಟೇಷನ್ ಆಟೋ...',
+          aiSendLabel: 'ಕೇಳಿ',
+          voiceListeningText: 'ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿದೆ... ಕನ್ನಡ, ಮರಾಠಿ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತನಾಡಿ',
+          aiWelcomeMsg: 'ನಮಸ್ಕಾರ! ನಾನು ನಿಮ್ಮ ಬೆಳಗಾವಿ AI ಸಹಾಯಕ. ನಿಮಗೆ ಯಾವ ಕೆಲಸವಿದೆ (ಉದಾಹರಣೆಗೆ: ಆಸ್ಪತ್ರೆ ತಪಾಸಣೆ, ಡ್ರೈವಿಂಗ್ ಲೈಸೆನ್ಸ್, ಉತಾರ RTC, ಕರೆಂಟ್ ಬಿಲ್, ಅಥವಾ ರೈಲ್ವೆ ಸ್ಟೇಷನ್ ಆಟೋ) ಎಂದು ಹೇಳಿ, ನಾನು ಸರಿಯಾದ ಸ್ಥಳ ಆಯ್ಕೆ ಮಾಡುತ್ತೇನೆ!',
+          aiSelectActionBtn: 'ಈ ಸ್ಥಳ ಆಯ್ಕೆ ಮಾಡಿ'
+        },
+        mr: {
+          brandTitle: 'बेळगाव स्मार्टटोकन',
+          brandSubtitle: 'संपूर्ण बेळगाव • रुग्णालये, सरकारी कार्यालये आणि ऑटो स्टॉप',
+          aiHeaderBtnLabel: 'AI मार्गदर्शक',
+          shareBtnLabel: 'वेबसाइट शेअर करा',
+          tabPlacesText: 'रुग्णालये व कार्यालये',
+          tabAutoText: 'ऑटो स्टॉप',
+          tabPassesText: 'माझे पास',
+          belagaviThemeTag: 'कुंदा नगरी • सुवर्ण विधानसौध • कित्तूर राणी चन्नम्माचे बेळगाव',
+          citizenWelcomeTag: 'ज्येष्ठ नागरिक • कुटुंबे • कामगार • प्रवासी • विद्यार्थी',
+          heroTitle: 'बेळगावमधील प्रत्येक रुग्णालय, सरकारी कार्यालय आणि ऑटो स्टॉपसाठी एकच पास.',
+          heroDesc: 'वरील टॅब निवडा, बॉक्स दाबा, नाव आणि मोबाईल नंबर टाकून सहज टोकन मिळवा.',
+          bannerVoiceBtnLabel: 'बोला किंवा AI ला विचारा',
+          zoneFilterLabel: 'बेळगाव विभाग बॉक्स',
+          placesSectionTitle: 'पायरी 1: रुग्णालय किंवा सरकारी कार्यालय बॉक्स दाबा',
+          placesSectionSub: 'सरकारी रुग्णालये, खासगी रुग्णालये आणि सरकारी कार्यालये समाविष्ट आहेत.',
+          lblCurrentToken: 'सध्या सुरू आहे',
+          lblPeopleAhead: 'पुढील लोक',
+          lblEstWait: 'प्रतीक्षा वेळ',
+          visitorPlaceholder: 'तुमचे नाव',
+          mobilePlaceholder: 'मोबाईल नंबर',
+          enterDetailsToast: 'कृपया तुमचे नाव आणि मोबाईल नंबर टाका.',
+          bookPlaceBtnText: '🎫 आत्ताच टोकन घ्या',
+          autoSectionTitle: 'पायरी 1: ऑटो स्टॉप आणि ठिकाण निवडा',
+          autoSectionSub: 'जवळचा ऑटो स्टॉप बॉक्स दाबा, शेअर किंवा पूर्ण ऑटो निवडा, नाव आणि मोबाईल नंबर टाकून पास घ्या.',
+          modeSharedLabel: 'शेअर सीट',
+          modeSharedHint: 'कमी भाडे • शेअर प्रवास',
+          modeDirectLabel: 'पूर्ण ऑटो',
+          modeDirectHint: 'थेट प्रवास • कुटुंब/ज्येष्ठांसाठी',
+          destBoxesLabel: 'बेळगावमध्ये कुठे जायचे आहे? (बॉक्स दाबा)',
+          autoEstimateLabel: 'अंदाजे भाडे आणि वेळ',
+          bookAutoBtnText: '🛺 ऑटो स्टॉप पास घ्या',
+          myPassesTitle: 'माझे सक्रिय पास',
+          clearPassesLabel: 'सर्व काढा',
+          simTitle: 'लाईव्ह काउंटर आणि स्टॉप सिम्युलेटर',
+          simDesc: 'बेळगावमधील रांगा आणि ऑटो स्टॉपची वेळ कशी बदलते ते पहा.',
+          simAdvanceLabel: 'सर्व रांगा पुढे न्या',
+          simAdvanceSub: '+1 टोकन पूर्ण',
+          simRushLabel: 'सकाळची गर्दी',
+          simRushSub: '+4 लोक रांगेत',
+          simAutoLabel: 'ऑटो येत आहेत',
+          simAutoSub: 'लवकर पिकअप',
+          simResetLabel: 'रीसेट करा',
+          simResetSub: 'मूळ आकडे आणा',
+          simFootnote: 'मेकफॉरबेळगाव सादरीकरणासाठी बेळगावच्या अंदाजे रांग आणि भाड्याचे नमुना मॉडेल.',
+          shareModalTitle: 'बेळगाव स्मार्टटोकन वेबसाइट शेअर करा',
+          shareModalDesc: 'Google Sites मध्ये Full page embed जोडून index.html पेस्ट करा आणि तुमची sites.google.com लिंक मिळवण्यासाठी Publish दाबा:',
+          slugLabel: 'Google Site लिंक नाव',
+          shareUrlLabel: 'प्रकाशित Google Site लिंक',
+          copyBtnText: 'कॉपी',
+          copiedMsg: 'लिंक कॉपी केली!',
+          aheadSuffix: 'पुढे आहेत',
+          mins: 'मिनिटे',
+          noPassesMsg: 'अजून कोणताही पास नाही. पास मिळवण्यासाठी रुग्णालय, कार्यालय किंवा ऑटो स्टॉप दाबा.',
+          queuePassTag: 'रांग टोकन',
+          autoPassTag: 'ऑटो स्टॉप पास',
+          removeBtn: 'काढा',
+          toastQueueCreated: 'रांग टोकन तयार झाले!',
+          toastAutoCreated: 'ऑटो स्टॉप पास तयार झाला!',
+          toastQueueAdvanced: 'सर्व रांगा 1 टोकन पुढे सरकल्या.',
+          toastRushAdded: 'सकाळची गर्दी जोडली गेली.',
+          toastAutosArrived: 'स्टॉपवर अधिक ऑटो आले आहेत!',
+          toastReset: 'डेमो रीसेट केला.',
+          floatingAiLabel: 'AI सहाय्यक',
+          aiModalTitle: 'बेळगाव AI सहाय्यक (आवाज आणि मजकूर)',
+          aiModalSub: 'मराठी, कन्नड, हिंदी किंवा इंग्रजीमध्ये विचारा',
+          aiVoiceReplyLabel: 'आवाज चालू',
+          aiVoiceOffLabel: 'आवाज बंद',
+          aiInputPlaceholder: 'विचारा: तापासाठी कोणते रुग्णालय? / लायसन्स ऑफिस कुठे आहे? / रेल्वे स्टेशन ऑटो...',
+          aiSendLabel: 'विचारा',
+          voiceListeningText: 'ऐकत आहे... मराठी, कन्नड, हिंदी किंवा इंग्रजीमध्ये बोला',
+          aiWelcomeMsg: 'नमस्कार! मी तुमचा बेळगाव AI सहाय्यक आहे. तुमचे काम सांगा (उदा. रुग्णालय तपासणी, ड्रायव्हिंग लायसन्स, सातबारा RTC, वीज बिल किंवा रेल्वे स्टेशन ऑटो) आणि मी योग्य ठिकाण निवडून देतो!',
+          aiSelectActionBtn: 'हे ठिकाण निवडा'
+        },
+        hi: {
+          brandTitle: 'बेलगावी स्मार्टटोकन',
+          brandSubtitle: 'संपूर्ण बेलगावी • अस्पताल, सरकारी कार्यालय और ऑटो स्टॉप',
+          aiHeaderBtnLabel: 'AI सहायक',
+          shareBtnLabel: 'वेबसाइट शेयर करें',
+          tabPlacesText: 'अस्पताल और दफ्तर',
+          tabAutoText: 'ऑटो स्टॉप',
+          tabPassesText: 'मेरे पास',
+          belagaviThemeTag: 'कुंदा नगरी • सुवर्ण विधान सौध • कित्तूर रानी चेन्नम्मा का बेलगावी',
+          citizenWelcomeTag: 'वरिष्ठ नागरिक • परिवार • कामगार • यात्री • छात्र',
+          heroTitle: 'बेलगावी के हर अस्पताल, सरकारी दफ्तर और ऑटो स्टॉप के लिए एक ही पास।',
+          heroDesc: 'ऊपर टैब चुनें, बॉक्स दबाएं, नाम और मोबाइल नंबर डालकर आसानी से टोकन पाएं।',
+          bannerVoiceBtnLabel: 'बोलें या AI से पूछें',
+          zoneFilterLabel: 'बेलगावी क्षेत्र के बॉक्स',
+          placesSectionTitle: 'चरण 1: अस्पताल या सरकारी दफ्तर बॉक्स दबाएं',
+          placesSectionSub: 'सरकारी अस्पताल, निजी अस्पताल और सरकारी कार्यालय शामिल हैं।',
+          lblCurrentToken: 'अभी चल रहा है',
+          lblPeopleAhead: 'आगे लोग',
+          lblEstWait: 'प्रतीक्षा समय',
+          visitorPlaceholder: 'आपका नाम',
+          mobilePlaceholder: 'मोबाइल नंबर',
+          enterDetailsToast: 'कृपया अपना नाम और मोबाइल नंबर दर्ज करें।',
+          bookPlaceBtnText: '🎫 अभी टोकन लें',
+          autoSectionTitle: 'चरण 1: ऑटो स्टॉप और गंतव्य चुनें',
+          autoSectionSub: 'नज़दीकी ऑटो स्टॉप बॉक्स दबाएं, शेयर या पूरा ऑटो चुनें, नाम और मोबाइल नंबर डालकर पास लें।',
+          modeSharedLabel: 'शेयर सीट',
+          modeSharedHint: 'कम किराया • शेयर सवारी',
+          modeDirectLabel: 'पूरा ऑटो',
+          modeDirectHint: 'सीधी सवारी • परिवार/वरिष्ठ नागरिक',
+          destBoxesLabel: 'बेलगावी में कहाँ जाना है? (बॉक्स दबाएं)',
+          autoEstimateLabel: 'अनुमानित किराया और समय',
+          bookAutoBtnText: '🛺 ऑटो स्टॉप पास लें',
+          myPassesTitle: 'मेरे सक्रिय पास',
+          clearPassesLabel: 'सभी हटाएं',
+          simTitle: 'लाइव काउंटर और स्टॉप सिम्युलेटर',
+          simDesc: 'देखें कि बेलगावी में कतारें और ऑटो स्टॉप का समय कैसे बदलता है।',
+          simAdvanceLabel: 'सभी कतारें आगे बढ़ाएं',
+          simAdvanceSub: '+1 टोकन पूरा हुआ',
+          simRushLabel: 'सुबह की भीड़',
+          simRushSub: '+4 लोग कतार में',
+          simAutoLabel: 'ऑटो आ रहे हैं',
+          simAutoSub: 'तेज़ पिकअप',
+          simResetLabel: 'रीसेट करें',
+          simResetSub: 'पुराने नंबर वापस लाएं',
+          simFootnote: 'मेकफॉरबेलगावी प्रदर्शन के लिए बेलगावी के अनुमानित कतार और किराए का मॉडल।',
+          shareModalTitle: 'बेलगावी स्मार्टटोकन वेबसाइट शेयर करें',
+          shareModalDesc: 'Google Sites में Full page embed जोड़कर index.html पेस्ट करें और अपनी sites.google.com लिंक पाने के लिए Publish दबाएं:',
+          slugLabel: 'Google Site लिंक नाम',
+          shareUrlLabel: 'प्रकाशित Google Site लिंक',
+          copyBtnText: 'कॉपी',
+          copiedMsg: 'लिंक कॉपी हो गया!',
+          aheadSuffix: 'आगे हैं',
+          mins: 'मिनट',
+          noPassesMsg: 'अभी कोई पास नहीं है। पास बनाने के लिए अस्पताल, दफ्तर या ऑटो स्टॉप दबाएं।',
+          queuePassTag: 'कतार टोकन',
+          autoPassTag: 'ऑटो स्टॉप पास',
+          removeBtn: 'हटाएं',
+          toastQueueCreated: 'कतार टोकन बन गया!',
+          toastAutoCreated: 'ऑटो स्टॉप पास बन गया!',
+          toastQueueAdvanced: 'सभी कतारें 1 टोकन आगे बढ़ीं।',
+          toastRushAdded: 'सुबह की भीड़ जोड़ी गई।',
+          toastAutosArrived: 'स्टॉप पर और ऑटो आ गए हैं!',
+          toastReset: 'डेमो रीसेट हो गया।',
+          floatingAiLabel: 'AI सहायक',
+          aiModalTitle: 'बेलगावी AI सहायक (आवाज़ और टेक्स्ट)',
+          aiModalSub: 'हिंदी, कन्नड़, मराठी या अंग्रेजी में पूछें',
+          aiVoiceReplyLabel: 'आवाज़ चालू',
+          aiVoiceOffLabel: 'आवाज़ बंद',
+          aiInputPlaceholder: 'पूछें: बुखार के लिए कौन सा अस्पताल? / लाइसेंस दफ्तर कहाँ है? / रेलवे स्टेशन ऑटो...',
+          aiSendLabel: 'पूछें',
+          voiceListeningText: 'सुन रहा है... हिंदी, कन्नड़, मराठी या अंग्रेजी में बोलें',
+          aiWelcomeMsg: 'नमस्कार! मैं आपका बेलगावी AI सहायक हूँ। अपना काम बताएं (जैसे: अस्पताल जांच, ड्राइविंग लाइसेंस, ज़मीन RTC, बिजली बिल या रेलवे स्टेशन ऑटो) और मैं आपके लिए सही जगह चुन दूँगा!',
+          aiSelectActionBtn: 'यह जगह चुनें'
+        }
+      };
+
+      // Zones across Belagavi
+      const ZONES = [
+        { id: 'all', icon: '🗺️', en: 'All Belagavi', kn: 'ಎಲ್ಲಾ ಬೆಳಗಾವಿ', mr: 'संपूर्ण बेळगाव', hi: 'संपूर्ण बेलगावी' },
+        { id: 'central', icon: '🏛️', en: 'Central / CBT', kn: 'ಸೆಂಟ್ರಲ್ / CBT', mr: 'सेंट्रल / CBT', hi: 'सेंट्रल / CBT' },
+        { id: 'nehru', icon: '🏥', en: 'Nehru Nagar / KLE', kn: 'ನೆಹರು ನಗರ / KLE', mr: 'नेहरू नगर / KLE', hi: 'नेहरू नगर / KLE' },
+        { id: 'tilakwadi', icon: '🚂', en: 'Tilakwadi / RPD', kn: 'ತಿಲಕವಾಡಿ / RPD', mr: 'टिळकवाडी / RPD', hi: 'तिलकवाड़ी / RPD' },
+        { id: 'shahapur', icon: '🏭', en: 'Shahapur / Udyambag', kn: 'ಶಹಾಪುರ / ಉದ್ಯಮಬಾಗ', mr: 'शहापूर / उद्यमबाग', hi: 'शहापुर / उद्यमबाग' },
+        { id: 'suvarna', icon: '🏰', en: 'Suvarna Soudha / Camp', kn: 'ಸುವರ್ಣ ಸೌಧ / ಕ್ಯಾಂಪ್', mr: 'सुवर्ण सौध / कॅम्प', hi: 'सुवर्ण सौध / कैंप' }
+      ];
+
+      // Categories for Hospitals, Govt Offices & Utilities
+      const CATEGORIES = [
+        { id: 'all', icon: '📋', en: 'All Places', kn: 'ಎಲ್ಲಾ ಸ್ಥಳಗಳು', mr: 'सर्व ठिकाणे', hi: 'सभी स्थान' },
+        { id: 'hospital', icon: '🏥', en: 'Hospitals', kn: 'ಆಸ್ಪತ್ರೆಗಳು', mr: 'रुग्णालये', hi: 'अस्पताल' },
+        { id: 'office', icon: '🏛️', en: 'Govt Offices', kn: 'ಸರ್ಕಾರಿ ಕಚೇರಿ', mr: 'सरकारी कार्यालये', hi: 'सरकारी दफ्तर' },
+        { id: 'utility', icon: '💡', en: 'Bank & Utilities', kn: 'ಬ್ಯಾಂಕ್ ಮತ್ತು ಸೇವೆ', mr: 'बँक आणि सेवा', hi: 'बैंक और सेवाएं' }
+      ];
+
+      // Belagavi Hospitals (Govt & Private), Govt Offices & Utilities
+      const INITIAL_PLACES = [
+        {
+          id: 'bims',
+          zone: 'central',
+          category: 'hospital',
+          icon: '🏥',
+          photo: 'https://placehold.co/640x240/9f1239/ffe4e6?text=BIMS+Govt+Hospital+Belagavi',
+          currentToken: 42,
+          peopleAhead: 14,
+          avgMins: 5,
+          name: {
+            en: 'BIMS Govt Hospital & OPD',
+            kn: 'BIMS ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ (ಸಿವಿಲ್)',
+            mr: 'BIMS सरकारी रुग्णालय (सिव्हिल)',
+            hi: 'BIMS सरकारी अस्पताल (सिविल)'
+          },
+          sub: {
+            en: 'Civil Hospital Rd • General & Specialist OPD',
+            kn: 'ಸಿವಿಲ್ ಆಸ್ಪತ್ರೆ ರಸ್ತೆ • ಸಾಮಾನ್ಯ ಮತ್ತು ತಜ್ಞ OPD',
+            mr: 'सिव्हिल हॉस्पिटल रोड • जनरल व तज्ञ OPD',
+            hi: 'सिविल हॉस्पिटल रोड • सामान्य और विशेषज्ञ OPD'
+          }
+        },
+        {
+          id: 'district_mch',
+          zone: 'central',
+          category: 'hospital',
+          icon: '👶',
+          photo: 'https://placehold.co/640x240/be123c/ffe4e6?text=Govt+Mother+%26+Child+Hospital',
+          currentToken: 28,
+          peopleAhead: 9,
+          avgMins: 6,
+          name: {
+            en: 'District Govt Mother & Child Hospital',
+            kn: 'ಜಿಲ್ಲಾ ಸರ್ಕಾರಿ ತಾಯಿ ಮತ್ತು ಮಕ್ಕಳ ಆಸ್ಪತ್ರೆ',
+            mr: 'जिल्हा सरकारी माता व बाल रुग्णालय',
+            hi: 'जिला सरकारी मातृ एवं शिशु अस्पताल'
+          },
+          sub: {
+            en: 'BIMS Campus • Pediatric & Maternity OPD',
+            kn: 'BIMS ಆವರಣ • ಮಕ್ಕಳ ಮತ್ತು ಹೆರಿಗೆ ವಿಭಾಗ',
+            mr: 'BIMS परिसर • बालरोग व प्रसूती विभाग',
+            hi: 'BIMS परिसर • बाल रोग एवं प्रसूति विभाग'
+          }
+        },
+        {
+          id: 'kle_hosp',
+          zone: 'nehru',
+          category: 'hospital',
+          icon: '🩺',
+          photo: 'https://placehold.co/640x240/0f766e/ccfbf1?text=KLE+Dr+Prabhakar+Kore+Hospital',
+          currentToken: 64,
+          peopleAhead: 18,
+          avgMins: 4,
+          name: {
+            en: 'KLE Dr. Prabhakar Kore Hospital',
+            kn: 'KLE ಡಾ. ಪ್ರಭಾಕರ್ ಕೋರೆ ಆಸ್ಪತ್ರೆ',
+            mr: 'KLE डॉ. प्रभाकर कोरे रुग्णालय',
+            hi: 'KLE डॉ. प्रभाकर कोरे अस्पताल'
+          },
+          sub: {
+            en: 'Nehru Nagar • Multi-Specialty & Charitable OPD',
+            kn: 'ನೆಹರು ನಗರ • ಮಲ್ಟಿ-ಸ್ಪೆಷಾಲಿಟಿ OPD',
+            mr: 'नेहरू नगर • मल्टी-स्पेशालिटी OPD',
+            hi: 'नेहरू नगर • मल्टी-स्पेशलिटी OPD'
+          }
+        },
+        {
+          id: 'esic_hosp',
+          zone: 'shahapur',
+          category: 'hospital',
+          icon: '🏥',
+          photo: 'https://placehold.co/640x240/1d4ed8/dbeafe?text=ESIC+Govt+Hospital+Udyambag',
+          currentToken: 19,
+          peopleAhead: 6,
+          avgMins: 5,
+          name: {
+            en: 'ESIC Govt Hospital (Workers)',
+            kn: 'ESIC ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ (ಉದ್ಯಮಬಾಗ)',
+            mr: 'ESIC सरकारी रुग्णालय (उद्यमबाग)',
+            hi: 'ESIC सरकारी अस्पताल (उद्यमबाग)'
+          },
+          sub: {
+            en: 'Udyambag • Industrial Workers Govt OPD',
+            kn: 'ಉದ್ಯಮಬಾಗ • ಕಾರ್ಮಿಕರ ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ',
+            mr: 'उद्यमबाग • कामगार सरकारी रुग्णालय',
+            hi: 'उद्यमबाग • श्रमिक सरकारी अस्पताल'
+          }
+        },
+        {
+          id: 'suvarna_soudha',
+          zone: 'suvarna',
+          category: 'office',
+          icon: '🏛️',
+          photo: 'https://placehold.co/640x240/92400e/fef3c7?text=Suvarna+Vidhana+Soudha+Belagavi',
+          currentToken: 15,
+          peopleAhead: 5,
+          avgMins: 8,
+          name: {
+            en: 'Suvarna Vidhana Soudha Citizen Desk',
+            kn: 'ಸುವರ್ಣ ವಿಧಾನಸೌಧ ನಾಗರಿಕ ಸೇವಾ ಕೇಂದ್ರ',
+            mr: 'सुवर्ण विधानसौध नागरिक मदत कक्ष',
+            hi: 'सुवर्ण विधान सौध नागरिक सहायता केंद्र'
+          },
+          sub: {
+            en: 'Halaga • State Secretariat & Public Grievance',
+            kn: 'ಹಲಗಾ • ರಾಜ್ಯ ಸಚಿವಾಲಯ ಮತ್ತು ಸಾರ್ವಜನಿಕ ಅಹವಾಲು',
+            mr: 'हलगा • राज्य सचिवालय व तक्रार निवारण',
+            hi: 'हलगा • राज्य सचिवालय एवं जन शिकायत'
+          }
+        },
+        {
+          id: 'dc_office',
+          zone: 'central',
+          category: 'office',
+          icon: '📜',
+          photo: 'https://placehold.co/640x240/b45309/fef3c7?text=DC+Office+%26+Belagavi+One+Center',
+          currentToken: 34,
+          peopleAhead: 11,
+          avgMins: 6,
+          name: {
+            en: 'DC Office & Belagavi One Kendra',
+            kn: 'ಜಿಲ್ಲಾಧಿಕಾರಿ ಕಚೇರಿ (DC) ಮತ್ತು ಬೆಳಗಾವಿ ಒನ್',
+            mr: 'जिल्हाधिकारी कार्यालय (DC) व बेळगाव वन',
+            hi: 'जिलाधिकारी कार्यालय (DC) और बेलगावी वन'
+          },
+          sub: {
+            en: 'Court Compound • Caste, Income & Aadhaar',
+            kn: 'ಕೋರ್ಟ್ ಆವರಣ • ಜಾತಿ, ಆದಾಯ ಮತ್ತು ಆಧಾರ್',
+            mr: 'कोर्ट परिसर • जात, उत्पन्न दाखला व आधार',
+            hi: 'कोर्ट परिसर • जाति, आय प्रमाण पत्र और आधार'
+          }
+        },
+        {
+          id: 'rto_belagavi',
+          zone: 'nehru',
+          category: 'office',
+          icon: '🪪',
+          photo: 'https://placehold.co/640x240/7c2d12/ffedd5?text=RTO+Office+KA-22+Belagavi',
+          currentToken: 51,
+          peopleAhead: 16,
+          avgMins: 5,
+          name: {
+            en: 'RTO Office (KA-22) Belagavi',
+            kn: 'RTO ಕಚೇರಿ (KA-22) ಬೆಳಗಾವಿ',
+            mr: 'RTO कार्यालय (KA-22) बेळगाव',
+            hi: 'RTO कार्यालय (KA-22) बेलगावी'
+          },
+          sub: {
+            en: 'Auto Nagar • Driving Licence & Vehicle RC',
+            kn: 'ಆಟೋ ನಗರ • ಡ್ರೈವಿಂಗ್ ಲೈಸೆನ್ಸ್ ಮತ್ತು ವಾಹನ RC',
+            mr: 'ऑटो नगर • ड्रायव्हिंग लायसन्स व वाहन RC',
+            hi: 'ऑटो नगर • ड्राइविंग लाइसेंस और वाहन RC'
+          }
+        },
+        {
+          id: 'tahsildar_rtc',
+          zone: 'central',
+          category: 'office',
+          icon: '🌾',
+          photo: 'https://placehold.co/640x240/3f6212/ecfccb?text=Tahsildar+%26+Bhoomi+RTC+Kendra',
+          currentToken: 23,
+          peopleAhead: 8,
+          avgMins: 5,
+          name: {
+            en: 'Tahsildar & Bhoomi RTC (Pahani) Office',
+            kn: 'ತಹಶೀಲ್ದಾರ್ ಮತ್ತು ಭೂಮಿ ಪಹಣಿ (RTC) ಕಚೇರಿ',
+            mr: 'तहसीलदार व भूमी उतारा (RTC) कार्यालय',
+            hi: 'तहसीलदार और भूमि RTC कार्यालय'
+          },
+          sub: {
+            en: 'Risaldar Galli • Land Records, 7/12 & Pension',
+            kn: 'ರಿಸಲ್ದಾರ್ ಗಲ್ಲಿ • ಜಮೀನು ಪಹಣಿ ಮತ್ತು ಪಿಂಚಣಿ',
+            mr: 'रिसालदार गल्ली • जमीन उतारा व पेन्शन',
+            hi: 'रिसालदार गली • भूमि रिकॉर्ड और पेंशन'
+          }
+        },
+        {
+          id: 'corporation_office',
+          zone: 'central',
+          category: 'office',
+          icon: '🏢',
+          photo: 'https://placehold.co/640x240/1e3a8a/dbeafe?text=Belagavi+Mahanagara+Palike',
+          currentToken: 17,
+          peopleAhead: 5,
+          avgMins: 6,
+          name: {
+            en: 'Belagavi Mahanagara Palike (City Corp)',
+            kn: 'ಬೆಳಗಾವಿ ಮಹಾನಗರ ಪಾಲಿಕೆ ಕಚೇರಿ',
+            mr: 'बेळगाव महानगरपालिका कार्यालय',
+            hi: 'बेलगावी महानगर पालिका कार्यालय'
+          },
+          sub: {
+            en: 'Subhash Chandra Bose Rd • Birth/Death & Tax',
+            kn: 'ಸುಭಾಷ್ ಚಂದ್ರ ಬೋಸ್ ರಸ್ತೆ • ಜನನ/ಮರಣ ಮತ್ತು ತೆರಿಗೆ',
+            mr: 'सुभाषचंद्र बोस रोड • जन्म/मृत्यू दाखला व कर',
+            hi: 'सुभाष चंद्र बोस रोड • जन्म/मृत्यु और टैक्स'
+          }
+        },
+        {
+          id: 'hescom_center',
+          zone: 'tilakwadi',
+          category: 'utility',
+          icon: '⚡',
+          photo: 'https://placehold.co/640x240/0369a1/e0f2fe?text=HESCOM+Electricity+Seva+Center',
+          currentToken: 31,
+          peopleAhead: 7,
+          avgMins: 4,
+          name: {
+            en: 'HESCOM Electricity Seva Counter',
+            kn: 'HESCOM ವಿದ್ಯುತ್ ಸೇವಾ ಕೌಂಟರ್',
+            mr: 'HESCOM वीज सेवा काउंटर',
+            hi: 'HESCOM बिजली सेवा काउंटर'
+          },
+          sub: {
+            en: 'Tilakwadi • Gruha Jyothi, Bill & Meter Queries',
+            kn: 'ತಿಲಕವಾಡಿ • ಗೃಹ ಜ್ಯೋತಿ, ಬಿಲ್ ಮತ್ತು ಮೀಟರ್',
+            mr: 'टिळकवाडी • गृह ज्योती, वीज बिल व मीटर',
+            hi: 'तिलकवाड़ी • गृह ज्योति, बिल और मीटर'
+          }
+        },
+        {
+          id: 'sbi_main',
+          zone: 'suvarna',
+          category: 'utility',
+          icon: '🏦',
+          photo: 'https://placehold.co/640x240/1e40af/dbeafe?text=SBI+Main+Branch+Camp+Belagavi',
+          currentToken: 48,
+          peopleAhead: 12,
+          avgMins: 4,
+          name: {
+            en: 'SBI Main Branch & Pension Counter',
+            kn: 'SBI ಮುಖ್ಯ ಶಾಖೆ ಮತ್ತು ಪಿಂಚಣಿ ಕೌಂಟರ್',
+            mr: 'SBI मुख्य शाखा व पेन्शन काउंटर',
+            hi: 'SBI मुख्य शाखा और पेंशन काउंटर'
+          },
+          sub: {
+            en: 'Camp Area • Senior Pension, KYC & Passbook',
+            kn: 'ಕ್ಯಾಂಪ್ ಪ್ರದೇಶ • ಹಿರಿಯರ ಪಿಂಚಣಿ ಮತ್ತು KYC',
+            mr: 'कॅम्प परिसर • ज्येष्ठ नागरिक पेन्शन व KYC',
+            hi: 'कैंप क्षेत्र • वरिष्ठ पेंशन और KYC'
+          }
+        },
+        {
+          id: 'gpo_post',
+          zone: 'suvarna',
+          category: 'utility',
+          icon: '📮',
+          photo: 'https://placehold.co/640x240/991b1b/fee2e2?text=Belagavi+Head+Post+Office',
+          currentToken: 22,
+          peopleAhead: 6,
+          avgMins: 4,
+          name: {
+            en: 'Belagavi Head Post Office (GPO)',
+            kn: 'ಬೆಳಗಾವಿ ಮುಖ್ಯ ಅಂಚೆ ಕಚೇರಿ (GPO)',
+            mr: 'बेळगाव मुख्य पोस्ट ऑफिस (GPO)',
+            hi: 'बेलगावी मुख्य डाकघर (GPO)'
+          },
+          sub: {
+            en: 'Camp • Aadhaar Update, Sukanya & Speed Post',
+            kn: 'ಕ್ಯಾಂಪ್ • ಆಧಾರ್ ತಿದ್ದುಪಡಿ ಮತ್ತು ಸ್ಪೀಡ್ ಪೋಸ್ಟ್',
+            mr: 'कॅम्प • आधार दुरुस्ती व स्पीड पोस्ट',
+            hi: 'कैंप • आधार अपडेट और स्पीड पोस्ट'
+          }
+        }
+      ];
+
+      // Specific Auto-Rickshaw Stops across Belagavi
+      const INITIAL_STOPS = [
+        {
+          id: 'stop_cbt',
+          zone: 'central',
+          stopCode: 'Stop #1',
+          waitMins: 3,
+          autosReady: 6,
+          photo: 'https://placehold.co/640x240/0f766e/ccfbf1?text=CBT+Central+Bus+Stand+Auto+Stop',
+          name: {
+            en: 'CBT Central Bus Stand Stop',
+            kn: 'CBT ಕೇಂದ್ರ ಬಸ್ ನಿಲ್ದಾಣ ಸ್ಟಾಪ್',
+            mr: 'CBT मध्यवर्ती बस स्थानक स्टॉप',
+            hi: 'CBT केंद्रीय बस स्टैंड स्टॉप'
+          },
+          sub: {
+            en: 'Main City Bus Stand Gate • All Routes',
+            kn: 'ಮುಖ್ಯ ಸಿಟಿ ಬಸ್ ಸ್ಟ್ಯಾಂಡ್ ಗೇಟ್',
+            mr: 'मुख्य सिटी बस स्टँड गेट',
+            hi: 'मुख्य सिटी बस स्टैंड गेट'
+          }
+        },
+        {
+          id: 'stop_channamma',
+          zone: 'central',
+          stopCode: 'Stop #2',
+          waitMins: 2,
+          autosReady: 8,
+          photo: 'https://placehold.co/640x240/115e59/ccfbf1?text=Kittur+Rani+Channamma+Circle+Stop',
+          name: {
+            en: 'Rani Channamma Circle Stop',
+            kn: 'ರಾಣಿ ಚೆನ್ನಮ್ಮ ವೃತ್ತ ಆಟೋ ಸ್ಟಾಪ್',
+            mr: 'राणी चन्नम्मा सर्कल ऑटो स्टॉप',
+            hi: 'रानी चेन्नम्मा सर्कल ऑटो स्टॉप'
+          },
+          sub: {
+            en: 'Heart of Belagavi • Fort & College Rd',
+            kn: 'ಬೆಳಗಾವಿ ಹೃದಯಭಾಗ • ಕೋಟೆ ರಸ್ತೆ',
+            mr: 'बेळगाव मध्यभाग • किल्ला रोड',
+            hi: 'बेलगावी मध्यभाग • किला रोड'
+          }
+        },
+        {
+          id: 'stop_railway',
+          zone: 'tilakwadi',
+          stopCode: 'Stop #3',
+          waitMins: 3,
+          autosReady: 7,
+          photo: 'https://placehold.co/640x240/0d9488/f0fdfa?text=Belagavi+Railway+Station+Prepaid+Stop',
+          name: {
+            en: 'Belagavi Railway Station Stop',
+            kn: 'ಬೆಳಗಾವಿ ರೈಲ್ವೆ ನಿಲ್ದಾಣ ಆಟೋ ಸ್ಟಾಪ್',
+            mr: 'बेळगाव रेल्वे स्टेशन ऑटो स्टॉप',
+            hi: 'बेलगावी रेलवे स्टेशन ऑटो स्टॉप'
+          },
+          sub: {
+            en: 'Platform 1 Exit • Prepaid & Shared Stand',
+            kn: 'ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ 1 ಹೊರಗೆ • ಪ್ರಿಪೇಯ್ಡ್ ಸ್ಟ್ಯಾಂಡ್',
+            mr: 'प्लॅटफॉर्म 1 बाहेर • प्रीपेड स्टँड',
+            hi: 'प्लेटफॉर्म 1 बाहर • प्रीपेड स्टैंड'
+          }
+        },
+        {
+          id: 'stop_bims',
+          zone: 'central',
+          stopCode: 'Stop #4',
+          waitMins: 4,
+          autosReady: 5,
+          photo: 'https://placehold.co/640x240/0f766e/ccfbf1?text=BIMS+Civil+Hospital+Gate+Stop',
+          name: {
+            en: 'BIMS Civil Hospital Gate Stop',
+            kn: 'BIMS ಸಿವಿಲ್ ಆಸ್ಪತ್ರೆ ಗೇಟ್ ಸ್ಟಾಪ್',
+            mr: 'BIMS सिव्हिल हॉस्पिटल गेट स्टॉप',
+            hi: 'BIMS सिविल अस्पताल गेट स्टॉप'
+          },
+          sub: {
+            en: 'Ambedkar Rd • Patient & Senior Priority',
+            kn: 'ಅಂಬೇಡ್ಕರ್ ರಸ್ತೆ • ರೋಗಿಗಳು ಮತ್ತು ಹಿರಿಯರಿಗೆ',
+            mr: 'आंबेडकर रोड • रुग्ण व ज्येष्ठ नागरिकांसाठी',
+            hi: 'अंबेडकर रोड • मरीजों और वरिष्ठों के लिए'
+          }
+        },
+        {
+          id: 'stop_jnmc',
+          zone: 'nehru',
+          stopCode: 'Stop #5',
+          waitMins: 4,
+          autosReady: 5,
+          photo: 'https://placehold.co/640x240/134e4a/ccfbf1?text=KLE+Hospital+%26+JNMC+Nehru+Nagar+Stop',
+          name: {
+            en: 'KLE Hospital & JNMC Gate Stop',
+            kn: 'KLE ಆಸ್ಪತ್ರೆ ಮತ್ತು JNMC ಗೇಟ್ ಸ್ಟಾಪ್',
+            mr: 'KLE हॉस्पिटल व JNMC गेट स्टॉप',
+            hi: 'KLE अस्पताल और JNMC गेट स्टॉप'
+          },
+          sub: {
+            en: 'Nehru Nagar • Hospital & Campus Gate',
+            kn: 'ನೆಹರು ನಗರ • ಆಸ್ಪತ್ರೆ ಮತ್ತು ಕಾಲೇಜು ಗೇಟ್',
+            mr: 'नेहरू नगर • हॉस्पिटल व कॉलेज गेट',
+            hi: 'नेहरू नगर • अस्पताल और कॉलेज गेट'
+          }
+        },
+        {
+          id: 'stop_rpdcross',
+          zone: 'tilakwadi',
+          stopCode: 'Stop #6',
+          waitMins: 3,
+          autosReady: 6,
+          photo: 'https://placehold.co/640x240/0f766e/ccfbf1?text=RPD+Cross+Tilakwadi+Auto+Stop',
+          name: {
+            en: 'RPD Cross & Tilakwadi 1st Gate Stop',
+            kn: 'RPD ಕ್ರಾಸ್ ಮತ್ತು ತಿಲಕವಾಡಿ 1ನೇ ಗೇಟ್',
+            mr: 'RPD क्रॉस व टिळकवाडी पहिला गेट',
+            hi: 'RPD क्रॉस और तिलकवाड़ी पहला गेट'
+          },
+          sub: {
+            en: 'Khanapur Rd • Market & Colleges Junction',
+            kn: 'ಖಾನಾಪುರ ರಸ್ತೆ • ಮಾರುಕಟ್ಟೆ ಮತ್ತು ಕಾಲೇಜು',
+            mr: 'खानापूर रोड • बाजारपेठ व कॉलेज जंक्शन',
+            hi: 'खानापुर रोड • बाज़ार और कॉलेज जंक्शन'
+          }
+        },
+        {
+          id: 'stop_shahapur',
+          zone: 'shahapur',
+          stopCode: 'Stop #7',
+          waitMins: 4,
+          autosReady: 4,
+          photo: 'https://placehold.co/640x240/115e59/ccfbf1?text=Shahapur+Khade+Bazar+%26+Khasbag+Stop',
+          name: {
+            en: 'Shahapur & Khasbag Naka Stop',
+            kn: 'ಶಹಾಪುರ ಮತ್ತು ಖಾಸಬಾಗ ನಾಕಾ ಸ್ಟಾಪ್',
+            mr: 'शहापूर व खासबाग नाका स्टॉप',
+            hi: 'शहापुर और खासबाग नाका स्टॉप'
+          },
+          sub: {
+            en: 'Old Belagavi • Weavers & Market Area',
+            kn: 'ಹಳೆ ಬೆಳಗಾವಿ • ಮಾರುಕಟ್ಟೆ ಪ್ರದೇಶ',
+            mr: 'जुने बेळगाव • बाजारपेठ परिसर',
+            hi: 'पुराना बेलगावी • बाज़ार क्षेत्र'
+          }
+        },
+        {
+          id: 'stop_hindalga',
+          zone: 'suvarna',
+          stopCode: 'Stop #8',
+          waitMins: 5,
+          autosReady: 4,
+          photo: 'https://placehold.co/640x240/0d9488/f0fdfa?text=Camp+%26+Hindalga+Ganapati+Stop',
+          name: {
+            en: 'Camp & Hindalga Ganapati Stop',
+            kn: 'ಕ್ಯಾಂಪ್ ಮತ್ತು ಹಿಂಡಲಗಾ ಗಣಪತಿ ಸ್ಟಾಪ್',
+            mr: 'कॅम्प व हिंडलगा गणपती स्टॉप',
+            hi: 'कैंप और हिंडलगा गणपति स्टॉप'
+          },
+          sub: {
+            en: 'Cantonment • Temple & Residential Stop',
+            kn: 'ಕ್ಯಾಂಟೋನ್ಮೆಂಟ್ • ದೇವಸ್ಥಾನ ಮತ್ತು ಬಡಾವಣೆ',
+            mr: 'कॅन्टोन्मेंट • मंदिर व रहिवासी स्टॉप',
+            hi: 'छावनी • मंदिर और आवासीय स्टॉप'
+          }
+        }
+      ];
+
+      // All Popular Destinations across Belagavi for Auto Rides
+      const DESTINATIONS = [
+        { id: 'dest_bims', icon: '🏥', km: 2.2, sharedFare: 15, directFare: 45, en: 'BIMS Govt Hospital', kn: 'BIMS ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ', mr: 'BIMS सरकारी रुग्णालय', hi: 'BIMS सरकारी अस्पताल' },
+        { id: 'dest_kle', icon: '🩺', km: 4.5, sharedFare: 20, directFare: 75, en: 'KLE Hospital / Nehru Nagar', kn: 'KLE ಆಸ್ಪತ್ರೆ / ನೆಹರು ನಗರ', mr: 'KLE हॉस्पिटल / नेहरू नगर', hi: 'KLE अस्पताल / नेहरू नगर' },
+        { id: 'dest_cbt', icon: '🚌', km: 1.8, sharedFare: 15, directFare: 40, en: 'CBT Central Bus Stand', kn: 'CBT ಕೇಂದ್ರ ಬಸ್ ನಿಲ್ದಾಣ', mr: 'CBT मध्यवर्ती बस स्थानक', hi: 'CBT केंद्रीय बस स्टैंड' },
+        { id: 'dest_railway', icon: '🚂', km: 3.2, sharedFare: 20, directFare: 60, en: 'Belagavi Railway Station', kn: 'ಬೆಳಗಾವಿ ರೈಲ್ವೆ ನಿಲ್ದಾಣ', mr: 'बेळगाव रेल्वे स्टेशन', hi: 'बेलगावी रेलवे स्टेशन' },
+        { id: 'dest_dcoffice', icon: '📜', km: 2.0, sharedFare: 15, directFare: 45, en: 'DC Office / Court', kn: 'ಜಿಲ್ಲಾಧಿಕಾರಿ ಕಚೇರಿ / ಕೋರ್ಟ್', mr: 'जिल्हाधिकारी कार्यालय / कोर्ट', hi: 'जिलाधिकारी कार्यालय / कोर्ट' },
+        { id: 'dest_rto', icon: '🪪', km: 5.4, sharedFare: 25, directFare: 90, en: 'RTO Office / Auto Nagar', kn: 'RTO ಕಚೇರಿ / ಆಟೋ ನಗರ', mr: 'RTO कार्यालय / ऑटो नगर', hi: 'RTO कार्यालय / ऑटो नगर' },
+        { id: 'dest_suvarna', icon: '🏛️', km: 9.5, sharedFare: 35, directFare: 150, en: 'Suvarna Vidhana Soudha', kn: 'ಸುವರ್ಣ ವಿಧಾನಸೌಧ', mr: 'सुवर्ण विधानसौध', hi: 'सुवर्ण विधान सौध' },
+        { id: 'dest_tilakwadi', icon: '🛍️', km: 3.6, sharedFare: 20, directFare: 65, en: 'Tilakwadi / RPD Cross', kn: 'ತಿಲಕವಾಡಿ / RPD ಕ್ರಾಸ್', mr: 'टिळकवाडी / RPD क्रॉस', hi: 'तिलकवाड़ी / RPD क्रॉस' },
+        { id: 'dest_shahapur', icon: '🧵', km: 3.8, sharedFare: 20, directFare: 65, en: 'Shahapur / Khade Bazar', kn: 'ಶಹಾಪುರ / ಖಡೇ ಬಜಾರ್', mr: 'शहापूर / खडे बाजार', hi: 'शहापुर / खडे बाज़ार' },
+        { id: 'dest_camp', icon: '⛪', km: 3.4, sharedFare: 20, directFare: 60, en: 'Camp / Hindalga', kn: 'ಕ್ಯಾಂಪ್ / ಹಿಂಡಲಗಾ', mr: 'कॅम्प / हिंडलगा', hi: 'कैंप / हिंडलगा' },
+        { id: 'dest_udyambag', icon: '🏭', km: 5.8, sharedFare: 25, directFare: 95, en: 'Udyambag Industrial Area', kn: 'ಉದ್ಯಮಬಾಗ ಕೈಗಾರಿಕಾ ಪ್ರದೇಶ', mr: 'उद्यमबाग औद्योगिक क्षेत्र', hi: 'उद्यमबाग औद्योगिक क्षेत्र' },
+        { id: 'dest_sadashiv', icon: '🏡', km: 4.1, sharedFare: 20, directFare: 70, en: 'Sadashiv Nagar / Hanuman Nagar', kn: 'ಸದಾಶಿವ ನಗರ / ಹನುಮಾನ್ ನಗರ', mr: 'सदाशिव नगर / हनुमान नगर', hi: 'सदाशिव नगर / हनुमान नगर' }
+      ];
+
+      // Sample Quick Prompts for AI Assistant
+      const AI_QUICK_PROMPTS = {
+        en: [
+          '🏥 Which govt hospital for fever?',
+          '🪪 Where for Driving Licence?',
+          '🌾 Where to get land RTC?',
+          '🛺 Auto to Railway Station'
+        ],
+        kn: [
+          '🏥 ಜ್ವರಕ್ಕೆ ಯಾವ ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ?',
+          '🪪 ಡ್ರೈವಿಂಗ್ ಲೈಸೆನ್ಸ್ ಕಚೇರಿ ಎಲ್ಲಿದೆ?',
+          '🌾 ಜಮೀನು ಪಹಣಿ (RTC) ಎಲ್ಲಿ ಸಿಗುತ್ತದೆ?',
+          '🛺 ರೈಲ್ವೆ ಸ್ಟೇಷನ್‌ಗೆ ಆಟೋ ಬೇಕು'
+        ],
+        mr: [
+          '🏥 तापासाठी कोणते सरकारी रुग्णालय?',
+          '🪪 ड्रायव्हिंग लायसन्स ऑफिस कुठे आहे?',
+          '🌾 जमीन उतारा (RTC) कुठे मिळेल?',
+          '🛺 रेल्वे स्टेशनसाठी ऑटो हवा'
+        ],
+        hi: [
+          '🏥 बुखार के लिए कौन सा सरकारी अस्पताल?',
+          '🪪 ड्राइविंग लाइसेंस दफ्तर कहाँ है?',
+          '🌾 ज़मीन RTC कहाँ मिलेगा?',
+          '🛺 रेलवे स्टेशन के लिए ऑटो चाहिए'
+        ]
+      };
+
+      // Application State
+      let currentLang = 'en';
+      let selectedZone = 'all';
+      let selectedCategory = 'all';
+      let places = JSON.parse(JSON.stringify(INITIAL_PLACES));
+      let stops = JSON.parse(JSON.stringify(INITIAL_STOPS));
+      let selectedPlaceId = 'bims';
+      let selectedStopId = 'stop_cbt';
+      let selectedDestId = 'dest_bims';
+      let rideMode = 'shared';
+      let activeTab = 'places';
+      let activePasses = [];
+      let voiceReplyEnabled = true;
+      let recognitionInstance = null;
+      let aiMessages = [];
+      let quickBookMode = 'place'; // 'place' or 'stop'
+
+      // Open instant Name & Mobile popup without scrolling
+      function openQuickBookModal(mode) {
+        quickBookMode = mode;
+        const t = I18N[currentLang];
+        const modal = $('quickBookModal');
+        if (!modal) return;
+
+        $('modalNameInput').placeholder = t.visitorPlaceholder;
+        $('modalMobileInput').placeholder = t.mobilePlaceholder;
+        if ($('visitorNameInput')?.value) $('modalNameInput').value = $('visitorNameInput').value;
+        if ($('visitorMobileInput')?.value) $('modalMobileInput').value = $('visitorMobileInput').value;
+
+        if (mode === 'place') {
+          const place = places.find((p) => p.id === selectedPlaceId) || places[0];
+          const waitMins = place.peopleAhead * place.avgMins;
+          $('quickBookPhoto').src = place.photo;
+          $('quickBookBadge').textContent = place.icon + ' ' + t.queuePassTag;
+          $('quickBookTitle').textContent = place.name[currentLang];
+          $('quickBookSub').textContent = place.sub[currentLang];
+          $('quickBookStats').textContent =
+            t.lblCurrentToken + ': #' + place.currentToken + ' • ' +
+            place.peopleAhead + ' ' + t.aheadSuffix + ' • ~' + waitMins + ' ' + t.mins;
+          $('confirmQuickBookBtn').textContent = t.bookPlaceBtnText;
+          $('confirmQuickBookBtn').className =
+            'w-full py-3.5 px-5 rounded-2xl bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-sm transition';
+        } else {
+          const stop = stops.find((s) => s.id === selectedStopId) || stops[0];
+          const dest = DESTINATIONS.find((d) => d.id === selectedDestId) || DESTINATIONS[0];
+          const fare = rideMode === 'shared' ? dest.sharedFare : dest.directFare;
+          const wait = rideMode === 'shared' ? stop.waitMins : Math.max(1, stop.waitMins - 1);
+          $('quickBookPhoto').src = stop.photo;
+          $('quickBookBadge').textContent = '🛺 ' + t.autoPassTag;
+          $('quickBookTitle').textContent = stop.name[currentLang] + ' → ' + dest[currentLang];
+          $('quickBookSub').textContent = stop.stopCode + ' • ' + (rideMode === 'shared' ? t.modeSharedLabel : t.modeDirectLabel);
+          $('quickBookStats').textContent = '₹' + fare + ' • ~' + wait + ' ' + t.mins + ' (' + dest.km + ' km)';
+          $('confirmQuickBookBtn').textContent = t.bookAutoBtnText;
+          $('confirmQuickBookBtn').className =
+            'w-full py-3.5 px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-sm transition';
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => $('modalNameInput')?.focus(), 50);
+      }
+
+      function closeQuickBookModal() {
+        const modal = $('quickBookModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // Switch clean single-screen tab view ('places', 'auto', or 'passes')
+      function setActiveTab(tab) {
+        activeTab = tab;
+        const placesSec = $('placesSection');
+        const autoSec = $('autoSection');
+        const passesSec = $('myTokensSection');
+
+        if (placesSec) placesSec.classList.toggle('hidden', tab !== 'places');
+        if (autoSec) autoSec.classList.toggle('hidden', tab !== 'auto');
+        if (passesSec) {
+          passesSec.classList.toggle('hidden', tab !== 'passes');
+          passesSec.classList.toggle('grid', tab === 'passes');
+        }
+
+        const tabConfig = [
+          { id: 'navTabPlaces', key: 'places', activeClass: 'bg-amber-600 text-white shadow-xs' },
+          { id: 'navTabAuto', key: 'auto', activeClass: 'bg-teal-700 text-white shadow-xs' },
+          { id: 'navTabPasses', key: 'passes', activeClass: 'bg-zinc-900 text-white shadow-xs' }
+        ];
+
+        tabConfig.forEach((cfg) => {
+          const btn = $(cfg.id);
+          if (!btn) return;
+          const isCurrent = tab === cfg.key;
+          btn.className =
+            'app-tab-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 ' +
+            (isCurrent ? cfg.activeClass : 'bg-stone-100 text-zinc-800 hover:bg-stone-200');
+        });
+      }
+
+      // Helper: safe DOM lookup
+      const $ = (id) => document.getElementById(id);
+
+      // Show non-blocking toast message (never uses alert())
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toastBanner');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 3200);
+      }
+
+      // Generate deterministic 9x9 QR visual pattern
+      function renderQrPattern(seedText) {
+        let hash = 2166136261;
+        for (let i = 0; i < seedText.length; i++) {
+          hash ^= seedText.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        let cells = '';
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            const isFinder =
+              (r < 3 && c < 3) ||
+              (r < 3 && c > 5) ||
+              (r > 5 && c < 3);
+            const bit = ((hash >>> ((r * 9 + c) % 31)) ^ (r * 7 + c * 13)) & 1;
+            const dark = isFinder ? !(r === 1 && c === 1) && !(r === 1 && c === 7) && !(r === 7 && c === 1) : bit === 1;
+            cells += '<span class="' + (dark ? 'qr-cell-dark' : 'qr-cell-light') + '"></span>';
+          }
+        }
+        return '<div class="qr-grid" aria-hidden="true">' + cells + '</div>';
+      }
+
+      // Render Zone Filter Boxes
+      function renderZoneBoxes() {
+        const bar = $('zoneFilterBar');
+        if (!bar) return;
+        bar.innerHTML = ZONES.map((z) => {
+          const active = z.id === selectedZone;
+          return (
+            '<button type="button" data-zone="' + z.id + '" class="zone-box p-2.5 rounded-2xl border-2 text-left transition flex items-center gap-2 ' +
+            (active
+              ? 'border-amber-600 bg-amber-50 text-amber-950 shadow-xs'
+              : 'border-stone-200 bg-stone-50 hover:bg-stone-100 text-zinc-800') +
+            '">' +
+            '<span class="text-lg" aria-hidden="true">' + z.icon + '</span>' +
+            '<span class="text-xs font-extrabold leading-tight">' + z[currentLang] + '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        bar.querySelectorAll('.zone-box').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedZone = btn.getAttribute('data-zone');
+            renderAll();
+          });
+        });
+      }
+
+      // Render Category Filter Boxes
+      function renderCategoryBoxes() {
+        const bar = $('categoryFilterBar');
+        if (!bar) return;
+        bar.innerHTML = CATEGORIES.map((c) => {
+          const active = c.id === selectedCategory;
+          return (
+            '<button type="button" data-cat="' + c.id + '" class="cat-box px-3 py-2 rounded-xl border-2 text-xs font-extrabold transition flex items-center gap-1.5 ' +
+            (active
+              ? 'border-amber-600 bg-amber-600 text-white shadow-xs'
+              : 'border-stone-200 bg-white hover:bg-stone-100 text-zinc-800') +
+            '">' +
+            '<span aria-hidden="true">' + c.icon + '</span>' +
+            '<span>' + c[currentLang] + '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        bar.querySelectorAll('.cat-box').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedCategory = btn.getAttribute('data-cat');
+            renderPlaceBoxes();
+          });
+        });
+      }
+
+      // Render Visual Boxes for Hospitals & Govt Offices
+      function renderPlaceBoxes() {
+        const grid = $('placeBoxGrid');
+        if (!grid) return;
+        const t = I18N[currentLang];
+
+        const filtered = places.filter((p) => {
+          const zoneMatch = selectedZone === 'all' || p.zone === selectedZone;
+          const catMatch = selectedCategory === 'all' || p.category === selectedCategory;
+          return zoneMatch && catMatch;
+        });
+
+        const listToShow = filtered.length > 0 ? filtered : places;
+        if (!listToShow.some((p) => p.id === selectedPlaceId)) {
+          selectedPlaceId = listToShow[0].id;
+        }
+
+        grid.innerHTML = listToShow.map((p) => {
+          const isSelected = p.id === selectedPlaceId;
+          const waitMins = p.peopleAhead * p.avgMins;
+          const badgeColor =
+            p.category === 'hospital'
+              ? 'bg-rose-100 text-rose-900'
+              : p.category === 'office'
+              ? 'bg-amber-100 text-amber-900'
+              : 'bg-sky-100 text-sky-900';
+
+          return (
+            '<button type="button" data-place-id="' + p.id + '" class="place-box text-left rounded-3xl overflow-hidden border-2 transition flex flex-col ' +
+            (isSelected
+              ? 'border-amber-600 bg-amber-50/70 shadow-md ring-2 ring-amber-400/40'
+              : 'border-stone-200 bg-white hover:border-amber-400 shadow-xs') +
+            '">' +
+            '<div class="relative h-28 w-full bg-stone-100">' +
+            '<img src="' + p.photo + '" alt="' + p.name[currentLang] + '" onerror="this.onerror=null;this.src=\'https://placehold.co/640x240/78350f/fef3c7?text=Belagavi\';" class="w-full h-full object-cover" />' +
+            '<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase ' + badgeColor + '">' +
+            p.icon + ' ' + p.category +
+            '</span>' +
+            '<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-zinc-900/85 text-white tabular-nums">' +
+            '#' + p.currentToken +
+            '</span>' +
+            '</div>' +
+            '<div class="p-4 flex-1 flex flex-col justify-between gap-3 w-full">' +
+            '<div>' +
+            '<div class="font-extrabold text-sm sm:text-base text-zinc-900 leading-snug">' + p.name[currentLang] + '</div>' +
+            '<div class="text-xs text-zinc-600 mt-0.5">' + p.sub[currentLang] + '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-2 pt-2 border-t border-stone-200/80">' +
+            '<div class="rounded-xl bg-stone-100 px-2.5 py-1.5">' +
+            '<div class="text-[10px] font-bold text-stone-500">' + t.lblPeopleAhead + '</div>' +
+            '<div class="text-sm font-extrabold text-zinc-900 tabular-nums">' + p.peopleAhead + ' ' + t.aheadSuffix + '</div>' +
+            '</div>' +
+            '<div class="rounded-xl bg-emerald-50 px-2.5 py-1.5">' +
+            '<div class="text-[10px] font-bold text-emerald-700">' + t.lblEstWait + '</div>' +
+            '<div class="text-sm font-extrabold text-emerald-900 tabular-nums">~' + waitMins + ' ' + t.mins + '</div>' +
+            '</div>' +
+            '</div>' +
+            '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        grid.querySelectorAll('.place-box').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedPlaceId = btn.getAttribute('data-place-id');
+            renderPlaceBoxes();
+            updateSelectedPlaceCard();
+            openQuickBookModal('place');
+          });
+        });
+
+        updateSelectedPlaceCard();
+      }
+
+      // Update Selected Place Detail Card
+      function updateSelectedPlaceCard() {
+        const place = places.find((p) => p.id === selectedPlaceId) || places[0];
+        const t = I18N[currentLang];
+        if (!place) return;
+
+        $('selectedPlacePhoto').src = place.photo;
+        $('selectedPlaceBadge').textContent = place.icon + ' ' + place.category.toUpperCase();
+        $('selectedPlaceName').textContent = place.name[currentLang];
+        $('selectedPlaceSub').textContent = place.sub[currentLang];
+        $('statCurrentToken').textContent = '#' + place.currentToken;
+        $('statPeopleAhead').textContent = String(place.peopleAhead);
+        $('statEstWait').textContent = (place.peopleAhead * place.avgMins) + 'm';
+      }
+
+      // Render Visual Boxes for Auto Stops across Belagavi
+      function renderAutoStopBoxes() {
+        const grid = $('autoStopBoxGrid');
+        if (!grid) return;
+        const t = I18N[currentLang];
+
+        const filteredStops = stops.filter((s) => selectedZone === 'all' || s.zone === selectedZone);
+        const listToShow = filteredStops.length > 0 ? filteredStops : stops;
+        if (!listToShow.some((s) => s.id === selectedStopId)) {
+          selectedStopId = listToShow[0].id;
+        }
+
+        grid.innerHTML = listToShow.map((s) => {
+          const isSelected = s.id === selectedStopId;
+          return (
+            '<button type="button" data-stop-id="' + s.id + '" class="stop-box text-left rounded-2xl overflow-hidden border-2 transition flex flex-col ' +
+            (isSelected
+              ? 'border-teal-600 bg-teal-50/70 shadow-md ring-2 ring-teal-400/40'
+              : 'border-stone-200 bg-white hover:border-teal-400 shadow-xs') +
+            '">' +
+            '<div class="relative h-24 w-full bg-stone-100">' +
+            '<img src="' + s.photo + '" alt="' + s.name[currentLang] + '" onerror="this.onerror=null;this.src=\'https://placehold.co/640x240/0f766e/ccfbf1?text=Auto+Stop\';" class="w-full h-full object-cover" />' +
+            '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-teal-900/90 text-white">' +
+            '🛺 ' + s.stopCode +
+            '</span>' +
+            '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-white/95 text-teal-950 tabular-nums">' +
+            '~' + s.waitMins + ' ' + t.mins +
+            '</span>' +
+            '</div>' +
+            '<div class="p-3 w-full">' +
+            '<div class="font-extrabold text-xs sm:text-sm text-zinc-900 leading-snug">' + s.name[currentLang] + '</div>' +
+            '<div class="text-[11px] text-zinc-600 mt-0.5">' + s.sub[currentLang] + '</div>' +
+            '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        grid.querySelectorAll('.stop-box').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedStopId = btn.getAttribute('data-stop-id');
+            renderAutoStopBoxes();
+            updateAutoEstimateCard();
+            openQuickBookModal('stop');
+          });
+        });
+
+        renderDestinationBoxes();
+        updateAutoEstimateCard();
+      }
+
+      // Render Destination Boxes for Auto Rides across Belagavi
+      function renderDestinationBoxes() {
+        const grid = $('destinationBoxGrid');
+        if (!grid) return;
+
+        grid.innerHTML = DESTINATIONS.map((d) => {
+          const isSelected = d.id === selectedDestId;
+          const fare = rideMode === 'shared' ? d.sharedFare : d.directFare;
+          return (
+            '<button type="button" data-dest-id="' + d.id + '" class="dest-box p-2.5 rounded-2xl border-2 text-left transition ' +
+            (isSelected
+              ? 'border-teal-600 bg-teal-50 text-teal-950 shadow-xs'
+              : 'border-stone-200 bg-stone-50 hover:bg-stone-100 text-zinc-800') +
+            '">' +
+            '<div class="flex items-center justify-between">' +
+            '<span class="text-base" aria-hidden="true">' + d.icon + '</span>' +
+            '<span class="text-xs font-extrabold text-teal-800 tabular-nums">₹' + fare + '</span>' +
+            '</div>' +
+            '<div class="text-xs font-extrabold mt-1 leading-tight">' + d[currentLang] + '</div>' +
+            '<div class="text-[10px] text-stone-500 mt-0.5">' + d.km + ' km</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        grid.querySelectorAll('.dest-box').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedDestId = btn.getAttribute('data-dest-id');
+            renderDestinationBoxes();
+            updateAutoEstimateCard();
+          });
+        });
+      }
+
+      // Update Auto Stop Estimate Card
+      function updateAutoEstimateCard() {
+        const stop = stops.find((s) => s.id === selectedStopId) || stops[0];
+        const dest = DESTINATIONS.find((d) => d.id === selectedDestId) || DESTINATIONS[0];
+        const t = I18N[currentLang];
+
+        const sharedBtn = $('modeSharedBtn');
+        const directBtn = $('modeDirectBtn');
+        if (rideMode === 'shared') {
+          sharedBtn.className = 'p-3 rounded-2xl border-2 border-teal-600 bg-teal-50 text-left transition';
+          directBtn.className = 'p-3 rounded-2xl border-2 border-stone-200 bg-stone-50 hover:bg-stone-100 text-left transition';
+        } else {
+          directBtn.className = 'p-3 rounded-2xl border-2 border-teal-600 bg-teal-50 text-left transition';
+          sharedBtn.className = 'p-3 rounded-2xl border-2 border-stone-200 bg-stone-50 hover:bg-stone-100 text-left transition';
+        }
+
+        $('selectedStopPhoto').src = stop.photo;
+        $('selectedStopTitle').textContent = stop.name[currentLang];
+        $('selectedStopSub').textContent = stop.stopCode + ' • ' + stop.sub[currentLang];
+
+        const fare = rideMode === 'shared' ? dest.sharedFare : dest.directFare;
+        const wait = rideMode === 'shared' ? stop.waitMins : Math.max(1, stop.waitMins - 1);
+        $('autoFareDisplay').textContent = '₹' + fare;
+        $('autoWaitDisplay').textContent = '~' + wait + ' ' + t.mins;
+        $('autoRouteSummary').textContent = stop.name[currentLang] + ' → ' + dest[currentLang] + ' (' + dest.km + ' km)';
+      }
+
+      // Render Active Digital Passes
+      function renderActivePasses() {
+        const list = $('myTokensList');
+        const countBadge = $('headerPassCount');
+        const t = I18N[currentLang];
+        if (!list) return;
+
+        if (countBadge) {
+          countBadge.textContent = String(activePasses.length);
+        }
+
+        if (activePasses.length === 0) {
+          list.innerHTML =
+            '<div class="rounded-3xl bg-white border border-dashed border-stone-300 p-6 text-center text-sm text-zinc-500">' +
+            t.noPassesMsg +
+            '</div>';
+          return;
+        }
+
+        list.innerHTML = activePasses.map((pass) => {
+          const isQueue = pass.type === 'queue';
+          const badgeStyle = isQueue ? 'bg-amber-100 text-amber-900' : 'bg-teal-100 text-teal-900';
+          const tagLabel = isQueue ? t.queuePassTag : t.autoPassTag;
+
+          return (
+            '<div class="rounded-3xl bg-white border border-stone-200 p-4 sm:p-5 shadow-xs flex items-center justify-between gap-4">' +
+            '<div class="space-y-1.5 min-w-0">' +
+            '<div class="flex items-center gap-2 flex-wrap">' +
+            '<span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold ' + badgeStyle + '">' + tagLabel + '</span>' +
+            '<span class="text-sm font-extrabold text-zinc-900 tabular-nums">' + pass.code + '</span>' +
+            '</div>' +
+            '<div class="text-base font-extrabold text-zinc-900 truncate">' + pass.title[currentLang] + '</div>' +
+            '<div class="text-xs text-zinc-600">' + pass.detail[currentLang] + '</div>' +
+            '<button type="button" data-remove-id="' + pass.id + '" class="remove-pass-btn text-xs font-bold text-rose-700 hover:underline pt-1">' +
+            t.removeBtn +
+            '</button>' +
+            '</div>' +
+            '<div class="shrink-0">' + renderQrPattern(pass.code + pass.id) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        list.querySelectorAll('.remove-pass-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-remove-id');
+            activePasses = activePasses.filter((p) => p.id !== id);
+            renderActivePasses();
+          });
+        });
+      }
+
+      // Book Queue Token for Selected Hospital / Govt Office
+      function bookPlaceToken(overrideName, overrideMobile) {
+        const place = places.find((p) => p.id === selectedPlaceId) || places[0];
+        const t = I18N[currentLang];
+        const visitor = ((overrideName !== undefined ? overrideName : $('visitorNameInput')?.value) || '').trim();
+        const mobile = ((overrideMobile !== undefined ? overrideMobile : $('visitorMobileInput')?.value) || '').trim();
+        if (!visitor || !mobile) {
+          showToast(t.enterDetailsToast);
+          if (!visitor) (overrideName !== undefined ? $('modalNameInput') : $('visitorNameInput'))?.focus();
+          else (overrideMobile !== undefined ? $('modalMobileInput') : $('visitorMobileInput'))?.focus();
+          return false;
+        }
+        const assignedNumber = place.currentToken + place.peopleAhead + 1;
+        const waitMins = (place.peopleAhead + 1) * place.avgMins;
+        const userTag = visitor + ' (' + mobile + ') • ';
+
+        place.peopleAhead += 1;
+
+        const passObj = {
+          id: 'pass-' + Date.now(),
+          type: 'queue',
+          code: 'BGM-' + assignedNumber,
+          title: {
+            en: place.name.en,
+            kn: place.name.kn,
+            mr: place.name.mr,
+            hi: place.name.hi
+          },
+          detail: {
+            en: userTag + 'Token #' + assignedNumber + ' • Est. wait ~' + waitMins + ' mins',
+            kn: userTag + 'ಟೋಕನ್ #' + assignedNumber + ' • ಅಂದಾಜು ~' + waitMins + ' ನಿಮಿಷ',
+            mr: userTag + 'टोकन #' + assignedNumber + ' • अंदाजे ~' + waitMins + ' मिनिटे',
+            hi: userTag + 'टोकन #' + assignedNumber + ' • अनुमानित ~' + waitMins + ' मिनट'
+          }
+        };
+
+        activePasses.unshift(passObj);
+        renderPlaceBoxes();
+        renderActivePasses();
+        setActiveTab('passes');
+        showToast(t.toastQueueCreated + ' (' + passObj.code + ')');
+        return true;
+      }
+
+      // Book Auto Stop Pass
+      function bookAutoPass(overrideName, overrideMobile) {
+        const stop = stops.find((s) => s.id === selectedStopId) || stops[0];
+        const dest = DESTINATIONS.find((d) => d.id === selectedDestId) || DESTINATIONS[0];
+        const t = I18N[currentLang];
+        const riderName = ((overrideName !== undefined ? overrideName : $('autoRiderNameInput')?.value) || '').trim();
+        const riderMobile = ((overrideMobile !== undefined ? overrideMobile : $('autoRiderMobileInput')?.value) || '').trim();
+        if (!riderName || !riderMobile) {
+          showToast(t.enterDetailsToast);
+          if (!riderName) (overrideName !== undefined ? $('modalNameInput') : $('autoRiderNameInput'))?.focus();
+          else (overrideMobile !== undefined ? $('modalMobileInput') : $('autoRiderMobileInput'))?.focus();
+          return false;
+        }
+
+        const fare = rideMode === 'shared' ? dest.sharedFare : dest.directFare;
+        const wait = rideMode === 'shared' ? stop.waitMins : Math.max(1, stop.waitMins - 1);
+        const randomNum = Math.floor(100 + Math.random() * 899);
+        const riderTag = riderName + ' (' + riderMobile + ') • ';
+
+        const passObj = {
+          id: 'auto-' + Date.now(),
+          type: 'auto',
+          code: 'AUTO-' + randomNum,
+          title: {
+            en: stop.name.en + ' → ' + dest.en,
+            kn: stop.name.kn + ' → ' + dest.kn,
+            mr: stop.name.mr + ' → ' + dest.mr,
+            hi: stop.name.hi + ' → ' + dest.hi
+          },
+          detail: {
+            en: riderTag + (rideMode === 'shared' ? 'Shared Seat' : 'Full Auto') + ' • ₹' + fare + ' • Pickup ~' + wait + ' mins',
+            kn: riderTag + (rideMode === 'shared' ? 'ಶೇರ್ ಸೀಟ್' : 'ಫುಲ್ ಆಟೋ') + ' • ₹' + fare + ' • ~' + wait + ' ನಿಮಿಷ',
+            mr: riderTag + (rideMode === 'shared' ? 'शेअर सीट' : 'पूर्ण ऑटो') + ' • ₹' + fare + ' • ~' + wait + ' मिनिटे',
+            hi: riderTag + (rideMode === 'shared' ? 'शेयर सीट' : 'पूरा ऑटो') + ' • ₹' + fare + ' • ~' + wait + ' मिनट'
+          }
+        };
+
+        activePasses.unshift(passObj);
+        renderActivePasses();
+        setActiveTab('passes');
+        showToast(t.toastAutoCreated + ' (' + passObj.code + ')');
+        return true;
+      }
+
+      // Apply Language across all static & dynamic UI elements
+      function setLanguage(lang) {
+        if (!I18N[lang]) return;
+        currentLang = lang;
+        const t = I18N[lang];
+
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-lang') === lang;
+          btn.className =
+            'lang-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition ' +
+            (active ? 'bg-amber-600 text-white shadow-xs' : 'text-zinc-700 hover:bg-stone-300/60');
+        });
+
+        const textKeys = [
+          'brandTitle', 'brandSubtitle', 'aiHeaderBtnLabel', 'shareBtnLabel',
+          'tabPlacesText', 'tabAutoText', 'tabPassesText',
+          'belagaviThemeTag', 'citizenWelcomeTag', 'heroTitle',
+          'heroDesc', 'bannerVoiceBtnLabel', 'zoneFilterLabel', 'placesSectionTitle',
+          'placesSectionSub', 'lblCurrentToken', 'lblPeopleAhead', 'lblEstWait',
+          'bookPlaceBtnText', 'autoSectionTitle', 'autoSectionSub', 'modeSharedLabel',
+          'modeSharedHint', 'modeDirectLabel', 'modeDirectHint', 'destBoxesLabel',
+          'autoEstimateLabel', 'bookAutoBtnText', 'myPassesTitle', 'clearPassesLabel',
+          'simTitle', 'simDesc', 'simAdvanceLabel', 'simAdvanceSub', 'simRushLabel',
+          'simRushSub', 'simAutoLabel', 'simAutoSub', 'simResetLabel', 'simResetSub',
+          'simFootnote', 'shareModalTitle', 'shareModalDesc', 'slugLabel',
+          'shareUrlLabel', 'copyBtnText', 'floatingAiLabel', 'aiModalTitle',
+          'aiModalSub', 'aiSendLabel', 'voiceListeningText'
+        ];
+
+        textKeys.forEach((key) => {
+          const el = $(key);
+          if (el && t[key]) {
+            el.textContent = t[key];
+          }
+        });
+
+        if ($('visitorNameInput')) $('visitorNameInput').placeholder = t.visitorPlaceholder;
+        if ($('visitorMobileInput')) $('visitorMobileInput').placeholder = t.mobilePlaceholder;
+        if ($('autoRiderNameInput')) $('autoRiderNameInput').placeholder = t.visitorPlaceholder;
+        if ($('autoRiderMobileInput')) $('autoRiderMobileInput').placeholder = t.mobilePlaceholder;
+        if ($('aiTextInput')) $('aiTextInput').placeholder = t.aiInputPlaceholder;
+        if ($('aiVoiceReplyLabel')) {
+          $('aiVoiceReplyLabel').textContent = voiceReplyEnabled ? t.aiVoiceReplyLabel : t.aiVoiceOffLabel;
+        }
+
+        renderAiQuickPrompts();
+        renderAll();
+      }
+
+      function renderAll() {
+        renderZoneBoxes();
+        renderCategoryBoxes();
+        renderPlaceBoxes();
+        renderAutoStopBoxes();
+        renderActivePasses();
+      }
+
+      // Share URL Generator for Google Sites
+      function updateShareUrl() {
+        const slugInput = $('slugInput');
+        const urlInput = $('generatedShareUrl');
+        if (!slugInput || !urlInput) return;
+        const cleanSlug = (slugInput.value || 'belagavi-smarttoken-website')
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9-_]/g, '-');
+        urlInput.value = 'https://sites.google.com/view/' + cleanSlug + '/full-page-embed';
+      }
+
+      // =========================================================================
+      // BELAGAVI VOICE & TEXT AI ASSISTANT (SAHAYAK)
+      // =========================================================================
+      function speakText(text) {
+        if (!voiceReplyEnabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          const langMap = { en: 'en-IN', kn: 'kn-IN', mr: 'mr-IN', hi: 'hi-IN' };
+          utterance.lang = langMap[currentLang] || 'en-IN';
+          utterance.rate = 0.98;
+          window.speechSynthesis.speak(utterance);
+        } catch (err) {
+          // Ignore speech synthesis restrictions if blocked by browser
+        }
+      }
+
+      function renderAiQuickPrompts() {
+        const box = $('aiQuickPrompts');
+        if (!box) return;
+        const list = AI_QUICK_PROMPTS[currentLang] || AI_QUICK_PROMPTS.en;
+        box.innerHTML = list.map((q) => (
+          '<button type="button" class="ai-chip px-2.5 py-1 rounded-full bg-white hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-950 transition">' +
+          q +
+          '</button>'
+        )).join('');
+
+        box.querySelectorAll('.ai-chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const text = btn.textContent.replace(/^[^\w\u0900-\u0D7F]+/, '').trim();
+            handleAiUserQuery(text);
+          });
+        });
+      }
+
+      function renderAiChat() {
+        const container = $('aiChatMessages');
+        const t = I18N[currentLang];
+        if (!container) return;
+
+        if (aiMessages.length === 0) {
+          aiMessages.push({
+            role: 'ai',
+            text: t.aiWelcomeMsg,
+            recommendedPlaceId: null,
+            recommendedStopId: null,
+            recommendedDestId: null
+          });
+        }
+
+        container.innerHTML = aiMessages.map((msg) => {
+          if (msg.role === 'user') {
+            return (
+              '<div class="flex justify-end">' +
+              '<div class="max-w-[82%] rounded-2xl rounded-br-sm bg-indigo-700 text-white px-3.5 py-2.5 text-xs sm:text-sm font-medium shadow-xs">' +
+              msg.text +
+              '</div>' +
+              '</div>'
+            );
+          }
+
+          let actionButtonHtml = '';
+          if (msg.recommendedPlaceId || msg.recommendedStopId) {
+            actionButtonHtml =
+              '<button type="button" data-rec-place="' + (msg.recommendedPlaceId || '') + '" data-rec-stop="' + (msg.recommendedStopId || '') + '" data-rec-dest="' + (msg.recommendedDestId || '') + '" class="ai-apply-rec mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition">' +
+              '✅ ' + t.aiSelectActionBtn +
+              '</button>';
+          }
+
+          return (
+            '<div class="flex justify-start">' +
+            '<div class="max-w-[88%] rounded-2xl rounded-bl-sm bg-white border border-stone-200 text-zinc-800 px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed shadow-xs">' +
+            '<div>' + msg.text + '</div>' +
+            actionButtonHtml +
+            '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        container.querySelectorAll('.ai-apply-rec').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pId = btn.getAttribute('data-rec-place');
+            const sId = btn.getAttribute('data-rec-stop');
+            const dId = btn.getAttribute('data-rec-dest');
+
+            selectedZone = 'all';
+            selectedCategory = 'all';
+
+            if (pId) {
+              selectedPlaceId = pId;
+              renderAll();
+              closeAiModal();
+              setActiveTab('places');
+              $('placeTokenCard').scrollIntoView({ behavior: 'smooth' });
+              showToast(I18N[currentLang].aiSelectActionBtn);
+            } else if (sId) {
+              selectedStopId = sId;
+              if (dId) selectedDestId = dId;
+              renderAll();
+              closeAiModal();
+              setActiveTab('auto');
+              $('autoSection').scrollIntoView({ behavior: 'smooth' });
+              showToast(I18N[currentLang].aiSelectActionBtn);
+            }
+          });
+        });
+
+        container.scrollTop = container.scrollHeight;
+      }
+
+      // Smart Local Fallback Matcher for Belagavi Hospitals, Offices & Auto Stops
+      function matchLocalBelagaviIntent(query) {
+        const q = query.toLowerCase();
+
+        // Check Auto intent first
+        if (q.includes('auto') || q.includes('rickshaw') || q.includes('ಆಟೋ') || q.includes('ऑटो') || q.includes('स्टॉप') || q.includes('ಸ್ಟಾಪ್')) {
+          let stopId = 'stop_cbt';
+          if (q.includes('railway') || q.includes('train') || q.includes('ರೈಲ್ವೆ') || q.includes('रेल्वे') || q.includes('रेलवे')) stopId = 'stop_railway';
+          else if (q.includes('channamma') || q.includes('ಚೆನ್ನಮ್ಮ') || q.includes('चन्नम्मा') || q.includes('चेन्नम्मा')) stopId = 'stop_channamma';
+          else if (q.includes('kle') || q.includes('jnmc') || q.includes('nehru')) stopId = 'stop_jnmc';
+          else if (q.includes('tilakwadi') || q.includes('rpd') || q.includes('ತಿಲಕವಾಡಿ')) stopId = 'stop_rpdcross';
+          else if (q.includes('shahapur') || q.includes('ಶಹಾಪುರ') || q.includes('शहापूर')) stopId = 'stop_shahapur';
+          else if (q.includes('camp') || q.includes('hindalga') || q.includes('ಕ್ಯಾಂಪ್')) stopId = 'stop_hindalga';
+
+          let destId = 'dest_bims';
+          if (q.includes('kle') || q.includes('jnmc')) destId = 'dest_kle';
+          else if (q.includes('railway') || q.includes('station') || q.includes('ರೈಲ್ವೆ') || q.includes('रेलवे')) destId = 'dest_railway';
+          else if (q.includes('rto') || q.includes('licence')) destId = 'dest_rto';
+          else if (q.includes('suvarna') || q.includes('soudha') || q.includes('ಸುವರ್ಣ')) destId = 'dest_suvarna';
+          else if (q.includes('dc') || q.includes('court')) destId = 'dest_dcoffice';
+          else if (q.includes('tilakwadi') || q.includes('ತಿಲಕವಾಡಿ')) destId = 'dest_tilakwadi';
+          else if (q.includes('shahapur') || q.includes('ಶಹಾಪುರ')) destId = 'dest_shahapur';
+          else if (q.includes('camp') || q.includes('hindalga')) destId = 'dest_camp';
+
+          const stopObj = stops.find((s) => s.id === stopId) || stops[0];
+          const destObj = DESTINATIONS.find((d) => d.id === destId) || DESTINATIONS[0];
+
+          const replies = {
+            en: 'You can take an auto from ' + stopObj.name.en + ' to ' + destObj.en + '. Shared fare is ₹' + destObj.sharedFare + ' and Full Auto is ₹' + destObj.directFare + '. Tap below to book your auto stop pass!',
+            kn: 'ನೀವು ' + stopObj.name.kn + ' ನಿಂದ ' + destObj.kn + ' ಗೆ ಆಟೋ ಪಡೆಯಬಹುದು. ಶೇರ್ ದರ ₹' + destObj.sharedFare + ' ಮತ್ತು ಫುಲ್ ಆಟೋ ₹' + destObj.directFare + '. ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ!',
+            mr: 'तुम्ही ' + stopObj.name.mr + ' येथून ' + destObj.mr + ' साठी ऑटो घेऊ शकता. शेअर भाडे ₹' + destObj.sharedFare + ' आणि पूर्ण ऑटो ₹' + destObj.directFare + ' आहे. खालील बटण दाबा!',
+            hi: 'आप ' + stopObj.name.hi + ' से ' + destObj.hi + ' के लिए ऑटो ले सकते हैं। शेयर किराया ₹' + destObj.sharedFare + ' और पूरा ऑटो ₹' + destObj.directFare + ' है। नीचे बटन दबाएं!'
+          };
+
+          return {
+            text: replies[currentLang] || replies.en,
+            recommendedPlaceId: null,
+            recommendedStopId: stopId,
+            recommendedDestId: destId
+          };
+        }
+
+        // Check Hospitals / Govt Offices
+        let placeId = 'bims';
+        if (q.includes('rto') || q.includes('licence') || q.includes('license') || q.includes('vehicle') || q.includes('rc') || q.includes('ಲೈಸೆನ್ಸ್') || q.includes('लायसन्स') || q.includes('लाइसेंस')) {
+          placeId = 'rto_belagavi';
+        } else if (q.includes('rtc') || q.includes('land') || q.includes('pahani') || q.includes('tahsildar') || q.includes('satbara') || q.includes('ಉತಾರ') || q.includes('उतारा') || q.includes('ज़मीन')) {
+          placeId = 'tahsildar_rtc';
+        } else if (q.includes('dc') || q.includes('certificate') || q.includes('caste') || q.includes('income') || q.includes('aadhaar') || q.includes('ಪ್ರಮಾಣಪತ್ರ') || q.includes('दाखला')) {
+          placeId = 'dc_office';
+        } else if (q.includes('suvarna') || q.includes('soudha') || q.includes('ಸುವರ್ಣ') || q.includes('सुवर्ण')) {
+          placeId = 'suvarna_soudha';
+        } else if (q.includes('palike') || q.includes('corporation') || q.includes('tax') || q.includes('birth') || q.includes('ಪಾಲಿಕೆ') || q.includes('महानगरपालिका')) {
+          placeId = 'corporation_office';
+        } else if (q.includes('hescom') || q.includes('electricity') || q.includes('bill') || q.includes('current') || q.includes('ವಿದ್ಯುತ್') || q.includes('वीज') || q.includes('बिजली')) {
+          placeId = 'hescom_center';
+        } else if (q.includes('bank') || q.includes('sbi') || q.includes('pension') || q.includes('ಬ್ಯಾಂಕ್') || q.includes('बँक') || q.includes('बैंक')) {
+          placeId = 'sbi_main';
+        } else if (q.includes('post') || q.includes('ಅಂಚೆ') || q.includes('पोस्ट') || q.includes('डाक')) {
+          placeId = 'gpo_post';
+        } else if (q.includes('mother') || q.includes('child') || q.includes('baby') || q.includes('mch') || q.includes('ಮಗು') || q.includes('बालक') || q.includes('बच्चा')) {
+          placeId = 'district_mch';
+        } else if (q.includes('kle') || q.includes('heart') || q.includes('jnmc')) {
+          placeId = 'kle_hosp';
+        } else if (q.includes('esic') || q.includes('worker') || q.includes('udyambag')) {
+          placeId = 'esic_hosp';
+        }
+
+        const placeObj = places.find((p) => p.id === placeId) || places[0];
+        const wait = placeObj.peopleAhead * placeObj.avgMins;
+
+        const replies = {
+          en: 'For this work, please visit ' + placeObj.name.en + ' (' + placeObj.sub.en + '). Currently Token #' + placeObj.currentToken + ' is running with ~' + wait + ' mins wait. Tap below to select it and book your token!',
+          kn: 'ಈ ಕೆಲಸಕ್ಕಾಗಿ ನೀವು ' + placeObj.name.kn + ' (' + placeObj.sub.kn + ') ಗೆ ಭೇಟಿ ನೀಡಿ. ಈಗ ಟೋಕನ್ #' + placeObj.currentToken + ' ನಡೆಯುತ್ತಿದೆ (~' + wait + ' ನಿಮಿಷ ಕಾಯುವಿಕೆ). ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ!',
+          mr: 'या कामासाठी कृपया ' + placeObj.name.mr + ' (' + placeObj.sub.mr + ') येथे जा. सध्या टोकन #' + placeObj.currentToken + ' सुरू आहे (~' + wait + ' मिनिटे प्रतीक्षा). खालील बटण दाबा!',
+          hi: 'इस काम के लिए कृपया ' + placeObj.name.hi + ' (' + placeObj.sub.hi + ') जाएं। अभी टोकन #' + placeObj.currentToken + ' चल रहा है (~' + wait + ' मिनट प्रतीक्षा)। नीचे बटन दबाएं!'
+        };
+
+        return {
+          text: replies[currentLang] || replies.en,
+          recommendedPlaceId: placeId,
+          recommendedStopId: null,
+          recommendedDestId: null
+        };
+      }
+
+      // Gemini API Call with exponential backoff & local Belagavi fallback
+      async function callGeminiBelagaviAssistant(userPrompt) {
+        const apiKey = '';
+        const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=' + apiKey;
+
+        const langNames = { en: 'English', kn: 'Kannada', mr: 'Marathi', hi: 'Hindi' };
+        const systemPrompt =
+          'You are Belagavi AI Sahayak, a warm, simple civic helper for citizens of Belagavi (including elderly and non-tech-savvy users). ' +
+          'Reply in ' + (langNames[currentLang] || 'English') + ' in 2 short, easy sentences. ' +
+          'Help them pick the right Belagavi hospital, govt office, or auto stop from these IDs: ' +
+          'Places: bims (BIMS Govt Hospital), district_mch (Mother & Child Govt Hospital), kle_hosp (KLE Hospital), esic_hosp (ESIC Govt Hospital Udyambag), suvarna_soudha (Suvarna Vidhana Soudha), dc_office (DC Office / Belagavi One), rto_belagavi (RTO KA-22), tahsildar_rtc (Tahsildar Land RTC), corporation_office (Mahanagara Palike), hescom_center (HESCOM Electricity), sbi_main (SBI Bank), gpo_post (Head Post Office). ' +
+          'Auto Stops: stop_cbt, stop_channamma, stop_railway, stop_bims, stop_jnmc, stop_rpdcross, stop_shahapur, stop_hindalga. ' +
+          'Destinations: dest_bims, dest_kle, dest_cbt, dest_railway, dest_dcoffice, dest_rto, dest_suvarna, dest_tilakwadi, dest_shahapur, dest_camp, dest_udyambag, dest_sadashiv.';
+
+        const payload = {
+          contents: [{ parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                replyText: { type: 'STRING' },
+                placeId: { type: 'STRING' },
+                stopId: { type: 'STRING' },
+                destId: { type: 'STRING' }
+              },
+              required: ['replyText']
+            }
+          }
+        };
+
+        const delays = [1000, 2000, 4000];
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) throw new Error('Empty response');
+            const parsed = JSON.parse(rawText);
+            const validPlace = places.some((p) => p.id === parsed.placeId) ? parsed.placeId : null;
+            const validStop = stops.some((s) => s.id === parsed.stopId) ? parsed.stopId : null;
+            const validDest = DESTINATIONS.some((d) => d.id === parsed.destId) ? parsed.destId : null;
+
+            return {
+              text: parsed.replyText,
+              recommendedPlaceId: validPlace,
+              recommendedStopId: validStop,
+              recommendedDestId: validDest
+            };
+          } catch (err) {
+            if (attempt < delays.length) {
+              await new Promise((r) => setTimeout(r, delays[attempt]));
+            }
+          }
+        }
+
+        // Seamless local Belagavi knowledge fallback
+        return matchLocalBelagaviIntent(userPrompt);
+      }
+
+      async function handleAiUserQuery(rawText) {
+        const text = (rawText || '').trim();
+        if (!text) return;
+
+        aiMessages.push({ role: 'user', text: text });
+        renderAiChat();
+
+        const thinkingMsg = { role: 'ai', text: '...' };
+        aiMessages.push(thinkingMsg);
+        renderAiChat();
+
+        const result = await callGeminiBelagaviAssistant(text);
+        aiMessages.pop();
+        aiMessages.push({
+          role: 'ai',
+          text: result.text,
+          recommendedPlaceId: result.recommendedPlaceId,
+          recommendedStopId: result.recommendedStopId,
+          recommendedDestId: result.recommendedDestId
+        });
+        renderAiChat();
+        speakText(result.text);
+      }
+
+      // Speech-to-Text Voice Recognition (Kannada, Marathi, Hindi, English)
+      function startVoiceInput() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          showToast('Voice input is not supported in this browser. Please type your question below.');
+          return;
+        }
+
+        try {
+          if (recognitionInstance) {
+            recognitionInstance.abort();
+          }
+          recognitionInstance = new SpeechRecognition();
+          const langMap = { en: 'en-IN', kn: 'kn-IN', mr: 'mr-IN', hi: 'hi-IN' };
+          recognitionInstance.lang = langMap[currentLang] || 'en-IN';
+          recognitionInstance.interimResults = false;
+          recognitionInstance.maxAlternatives = 1;
+
+          $('voiceListeningBar').classList.remove('hidden');
+
+          recognitionInstance.onresult = (event) => {
+            $('voiceListeningBar').classList.add('hidden');
+            const transcript = event.results?.[0]?.[0]?.transcript || '';
+            if (transcript) {
+              $('aiTextInput').value = transcript;
+              handleAiUserQuery(transcript);
+            }
+          };
+
+          recognitionInstance.onerror = () => {
+            $('voiceListeningBar').classList.add('hidden');
+          };
+
+          recognitionInstance.onend = () => {
+            $('voiceListeningBar').classList.add('hidden');
+          };
+
+          recognitionInstance.start();
+        } catch (err) {
+          $('voiceListeningBar').classList.add('hidden');
+        }
+      }
+
+      function openAiModal(autoStartMic) {
+        const modal = $('aiAssistantModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        renderAiQuickPrompts();
+        renderAiChat();
+        if (autoStartMic) {
+          startVoiceInput();
+        }
+      }
+
+      function closeAiModal() {
+        const modal = $('aiAssistantModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        if (recognitionInstance) {
+          try { recognitionInstance.stop(); } catch (e) {}
+        }
+        $('voiceListeningBar').classList.add('hidden');
+      }
+
+      // Wire Up All Events on Window Load
+      window.addEventListener('DOMContentLoaded', () => {
+        // Clean Tab Navigation
+        $('navTabPlaces').addEventListener('click', () => setActiveTab('places'));
+        $('navTabAuto').addEventListener('click', () => setActiveTab('auto'));
+        $('navTabPasses').addEventListener('click', () => setActiveTab('passes'));
+
+        // Language selector
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setLanguage(btn.getAttribute('data-lang'));
+          });
+        });
+
+        // Token booking
+        $('bookPlaceTokenBtn').addEventListener('click', () => bookPlaceToken());
+        $('bookAutoPassBtn').addEventListener('click', () => bookAutoPass());
+        $('closeQuickBookBtn').addEventListener('click', closeQuickBookModal);
+        $('confirmQuickBookBtn').addEventListener('click', () => {
+          const nameVal = $('modalNameInput').value;
+          const mobileVal = $('modalMobileInput').value;
+          const ok = quickBookMode === 'place'
+            ? bookPlaceToken(nameVal, mobileVal)
+            : bookAutoPass(nameVal, mobileVal);
+          if (ok) closeQuickBookModal();
+        });
+
+        // Ride mode
+        $('modeSharedBtn').addEventListener('click', () => {
+          rideMode = 'shared';
+          renderDestinationBoxes();
+          updateAutoEstimateCard();
+        });
+        $('modeDirectBtn').addEventListener('click', () => {
+          rideMode = 'direct';
+          renderDestinationBoxes();
+          updateAutoEstimateCard();
+        });
+
+        // Clear passes
+        $('clearPassesBtn').addEventListener('click', () => {
+          activePasses = [];
+          renderActivePasses();
+        });
+
+        // Simulator buttons
+        $('simAdvanceQueueBtn').addEventListener('click', () => {
+          places.forEach((p) => {
+            p.currentToken += 1;
+            if (p.peopleAhead > 0) p.peopleAhead -= 1;
+          });
+          renderPlaceBoxes();
+          showToast(I18N[currentLang].toastQueueAdvanced);
+        });
+
+        $('simRushHourBtn').addEventListener('click', () => {
+          places.forEach((p) => {
+            p.peopleAhead += 4;
+          });
+          stops.forEach((s) => {
+            s.waitMins += 2;
+          });
+          renderAll();
+          showToast(I18N[currentLang].toastRushAdded);
+        });
+
+        $('simAutoArriveBtn').addEventListener('click', () => {
+          stops.forEach((s) => {
+            s.autosReady += 2;
+            s.waitMins = Math.max(1, s.waitMins - 1);
+          });
+          renderAutoStopBoxes();
+          showToast(I18N[currentLang].toastAutosArrived);
+        });
+
+        $('simResetBtn').addEventListener('click', () => {
+          places = JSON.parse(JSON.stringify(INITIAL_PLACES));
+          stops = JSON.parse(JSON.stringify(INITIAL_STOPS));
+          renderAll();
+          showToast(I18N[currentLang].toastReset);
+        });
+
+        // Share Modal
+        $('openShareBtn').addEventListener('click', () => {
+          updateShareUrl();
+          $('shareModal').classList.remove('hidden');
+          $('shareModal').classList.add('flex');
+        });
+        $('closeShareBtn').addEventListener('click', () => {
+          $('shareModal').classList.add('hidden');
+          $('shareModal').classList.remove('flex');
+        });
+        $('slugInput').addEventListener('input', updateShareUrl);
+        $('copyShareBtn').addEventListener('click', () => {
+          const input = $('generatedShareUrl');
+          input.select();
+          input.setSelectionRange(0, 99999);
+          try {
+            document.execCommand('copy');
+            $('copyFeedback').textContent = I18N[currentLang].copiedMsg;
+          } catch (e) {
+            $('copyFeedback').textContent = input.value;
+          }
+        });
+
+        // AI Assistant triggers
+        $('openAiAssistantBtn').addEventListener('click', () => openAiModal(false));
+        $('floatingAiBtn').addEventListener('click', () => openAiModal(false));
+        $('bannerStartVoiceBtn').addEventListener('click', () => openAiModal(true));
+        $('closeAiModalBtn').addEventListener('click', closeAiModal);
+
+        $('aiSendBtn').addEventListener('click', () => {
+          const input = $('aiTextInput');
+          const val = input.value;
+          input.value = '';
+          handleAiUserQuery(val);
+        });
+
+        $('aiTextInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const input = $('aiTextInput');
+            const val = input.value;
+            input.value = '';
+            handleAiUserQuery(val);
+          }
+        });
+
+        $('aiMicBtn').addEventListener('click', startVoiceInput);
+        $('stopVoiceBtn').addEventListener('click', () => {
+          if (recognitionInstance) {
+            try { recognitionInstance.stop(); } catch (e) {}
+          }
+          $('voiceListeningBar').classList.add('hidden');
+        });
+
+        $('aiSpeakToggleBtn').addEventListener('click', () => {
+          voiceReplyEnabled = !voiceReplyEnabled;
+          if (!voiceReplyEnabled && 'speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+          const t = I18N[currentLang];
+          $('aiVoiceReplyLabel').textContent = voiceReplyEnabled ? t.aiVoiceReplyLabel : t.aiVoiceOffLabel;
+        });
+
+        // Initialize UI
+        updateShareUrl();
+        setLanguage('en');
+        setActiveTab('places');
+      });
+    })();
+  </script>
+</body>
+</html>
